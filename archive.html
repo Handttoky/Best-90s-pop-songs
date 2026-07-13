@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>The Jukebox: 90's Billboard Archive</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Playfair Display, Caveat, Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght=500;700&family=Playfair+Display:ital,wght=0,600;0,800;1,400&family=Noto+Sans+KR:wght=300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        nyBrick: {
+                            light: '#b85a4b',
+                            DEFAULT: '#993a2b',
+                            dark: '#73261a'
+                        },
+                        nySunset: {
+                            light: '#eed09b',
+                            DEFAULT: '#dcaa54',
+                            dark: '#b5832a'
+                        },
+                        slateIndigo: {
+                            light: '#424f5e',
+                            DEFAULT: '#2b3543',
+                            dark: '#1a222c'
+                        },
+                        cozyCream: {
+                            light: '#faf8f5',
+                            DEFAULT: '#f3ede2',
+                            dark: '#e3d6be'
+                        }
+                    },
+                    fontFamily: {
+                        cinematic: ['"Playfair Display"', 'serif'],
+                        handwritten: ['"Caveat"', 'cursive'],
+                        sans: ['"Noto Sans KR"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html.dark body {
+            background-color: #1a222c;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(220, 170, 84, 0.12) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(153, 58, 43, 0.10) 0%, transparent 50%),
+                linear-gradient(to bottom, #1a222c, #11161d);
+            background-size: 100% 100%;
+            color: #d6d3d1;
+        }
+        html:not(.dark) body {
+            background-color: #faf8f5;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(153, 58, 43, 0.05) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(220, 170, 84, 0.08) 0%, transparent 50%),
+                linear-gradient(to bottom, #faf8f5, #f3ede2);
+            background-size: 100% 100%;
+            color: #2b3543;
+        }
+
+        .film-grain::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        @media (min-width: 768px) {
+            body { cursor: none; }
+            a, button, select, input, textarea, .cursor-pointer { cursor: none; }
+        }
+        .custom-cursor {
+            width: 8px;
+            height: 8px;
+            background-color: #dcaa54;
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease-out;
+        }
+        .custom-cursor-ring {
+            width: 24px;
+            height: 24px;
+            border: 1px solid rgba(220, 170, 84, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out, width 0.2s, height 0.2s;
+        }
+
+        /* 폴라로이드 사진 기울임 */
+        .polaroid-card {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .polaroid-card:hover {
+            transform: translateY(-15px) rotate(4deg) scale(1.05);
+            z-index: 40;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(220, 170, 84, 0.2);
+        }
+        .polaroid-active {
+            transform: translateY(-10px) rotate(-3deg) scale(1.03);
+            z-index: 30;
+            box-shadow: 0 10px 25px rgba(153, 58, 43, 0.4);
+            border: 2px solid #993a2b !important;
+        }
+
+        @keyframes vinylSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .vinyl-rotating {
+            animation: vinylSpin 4.5s linear infinite;
+        }
+        .vinyl-paused {
+            animation-play-state: paused;
+        }
+
+        .tonearm {
+            transform-origin: 24px 24px;
+            transition: transform 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .tonearm-playing {
+            transform: rotate(23deg);
+        }
+
+        .torn-paper {
+            position: relative;
+            background: #f3ede2;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .torn-paper::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: -8px;
+            height: 8px;
+            background-image: radial-gradient(circle, transparent, transparent 50%, #f3ede2 50%, #f3ede2);
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen pb-24 film-grain transition-colors duration-500">
+
+    <!-- ⏳ 스크롤 진행 바 및 🖱️ 마우스 커서 -->
+    <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-nyBrick z-[9999] transition-all duration-75" style="width: 0%"></div>
+    <div id="cursorDot" class="custom-cursor hidden md:block"></div>
+    <div id="cursorRing" class="custom-cursor-ring hidden md:block"></div>
+
+    <!-- 1. 공통 네비게이션 바 -->
+    <nav class="sticky top-0 z-50 backdrop-blur-md bg-slateIndigo-dark/10 border-b border-white/5 transition-all">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="font-cinematic text-lg sm:text-xl font-extrabold italic text-nySunset tracking-tight hover:text-nyBrick transition-colors">
+                CHAN-YOUNG'S <span class="font-sans text-xs not-italic tracking-widest font-light ml-2 opacity-80">// DIGGING ROOM</span>
+            </a>
+            
+            <div class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium tracking-wide">
+                <a href="index.html" class="py-2 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-colors">
+                    Home
+                </a>
+                <a href="archive.html" class="relative py-2 text-nySunset font-bold transition-colors" data-i18n="nav-archive">
+                    Billboard Archive
+                    <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-nySunset rounded-full"></span>
+                </a>
+                <a href="guestbook.html" class="py-2 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-colors" data-i18n="nav-guestbook">
+                    Guestbook
+                </a>
+
+                <div class="flex items-center gap-2 border-l border-white/10 pl-4">
+                    <button onclick="toggleTheme()" class="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-nySunset transition-all" title="Theme Toggle">
+                        <i id="themeIcon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button onclick="toggleLang()" class="text-[10px] font-bold px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-all" id="langBtn">
+                        EN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Block -->
+    <header class="max-w-6xl mx-auto px-6 pt-12 pb-8 text-center space-y-4">
+        <span class="font-handwritten text-2xl text-nySunset tracking-wider" data-i18n="header-sub">"Putting the stylus down onto the vinyl track."</span>
+        <h1 class="font-cinematic text-4xl sm:text-5xl font-extrabold text-nyBrick tracking-tight italic" data-i18n="header-title">
+            THE BILLBOARD JUKEBOX
+        </h1>
+        <div class="flex justify-center pt-2">
+            <button id="crackleBtn" onclick="toggleCrackle()" class="flex items-center gap-3 px-5 py-2.5 rounded-full border border-nySunset/30 bg-slateIndigo/40 hover:bg-slateIndigo/80 hover:border-nySunset text-xs tracking-wider text-stone-300 dark:text-cozyCream transition-all group">
+                <span id="crackleIcon" class="text-nySunset animate-pulse"><i class="fa-solid fa-headset"></i></span>
+                <span class="group-hover:text-nySunset-light" id="crackleText">AMBIENT SOUND & LP CRACKLE: OFF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-6 space-y-16">
+
+        <!-- 1. Polaroid Scrapbook Section (연도 선택) -->
+        <section class="space-y-6">
+            <div class="flex justify-between items-baseline border-b border-slateIndigo-light/30 pb-3">
+                <h2 class="font-cinematic text-xl text-nyBrick italic flex items-center gap-3">
+                    <span class="text-nySunset"><i class="fa-solid fa-camera"></i></span> <span data-i18n="polaroid-sec-title">Polaroid Memories</span>
+                </h2>
+                <span class="text-xs text-stone-500 font-light uppercase" data-i18n="polaroid-sec-sub">Select a memory from the catalog</span>
+            </div>
+
+            <div class="relative overflow-x-auto py-8 px-4 flex gap-6 scroll-smooth">
+                <div id="polaroidContainer" class="flex gap-6 mx-auto min-w-max pb-4">
+                    <!-- JS 연도 생성 영역 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Jukebox Dashboard -->
+        <section id="jukeboxDashboard" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-10 items-start scroll-mt-24">
+            
+            <!-- Left: 저널 리스트 -->
+            <div class="lg:col-span-5 torn-paper p-6 sm:p-8 rounded-sm text-stone-800 space-y-6 relative border-t-8 border-nyBrick">
+                <div class="absolute -top-7 left-8 flex gap-2">
+                    <div class="w-2.5 h-10 bg-slateIndigo/30 rounded-t-lg shadow"></div>
+                    <div class="w-2.5 h-10 bg-slateIndigo/30 rounded-t-lg shadow"></div>
+                </div>
+
+                <div class="flex justify-between items-baseline border-b border-stone-400/30 pb-4 pt-2">
+                    <h3 class="font-cinematic text-2xl sm:text-3xl text-nyBrick font-bold">
+                        Hot 5 <span class="font-handwritten text-4xl text-nySunset-dark ml-2" id="selectedYearDisplay">1995</span>
+                    </h3>
+                    <span class="font-handwritten text-xl text-stone-500">Vol. 90s</span>
+                </div>
+
+                <!-- Song List -->
+                <div id="songList" class="space-y-4 font-sans">
+                    <!-- JS 트랙 리스트 대기 공간 -->
+                </div>
+
+                <!-- 📀 이스터에그 히든 트랙이 동적으로 렌더링될 구역 -->
+                <div id="hiddenTrackContainer" class="pt-2 border-t border-dashed border-stone-400/30 hidden">
+                    <!-- 잠금 해제 시 버튼 출현 -->
+                </div>
+                
+                <div class="border-t border-stone-400/20 pt-4 text-[13px] font-handwritten text-stone-500 text-center text-lg" data-i18n="tap-guide">
+                    * Tap a song to put the needle down and read the story
+                </div>
+            </div>
+
+            <!-- Right: 수트케이스 플레이어 -->
+            <div class="lg:col-span-7">
+                <div class="bg-cozyCream-dark border-4 border-cozyCream rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-nyBrick/10 via-nySunset/15 to-transparent pointer-events-none"></div>
+
+                    <div class="space-y-6 relative z-10">
+                        <div class="flex justify-between items-center border-b border-cozyCream/60 pb-3">
+                            <span class="text-xs text-nyBrick tracking-wider uppercase font-bold" data-i18n="deck-brand"><i class="fa-solid fa-volume-high mr-2"></i>THE ACOUSTIC SUITCASE DECK</span>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-nyBrick animate-ping"></span>
+                                <span class="text-[10px] text-stone-700 tracking-wider font-semibold" id="indicatorText">STEREO RECORDER</span>
+                            </div>
+                        </div>
+
+                        <!-- 턴테이블 플레이터 -->
+                        <div class="relative bg-slateIndigo-dark aspect-square w-full max-w-sm mx-auto rounded-3xl border-[10px] border-slateIndigo shadow-inner flex items-center justify-center overflow-hidden">
+                            <div class="absolute inset-4 border border-stone-800/40 rounded-full"></div>
+                            <div class="absolute inset-12 border border-stone-800/60 rounded-full"></div>
+                            <div class="absolute inset-24 border border-stone-800/80 rounded-full"></div>
+                            
+                            <!-- LP 원판 -->
+                            <div id="vinylRecord" class="relative w-[82%] h-[82%] bg-gradient-to-tr from-neutral-800 via-zinc-900 to-neutral-800 rounded-full flex items-center justify-center shadow-2xl border border-white/5 vinyl-rotating vinyl-paused">
+                                <div class="absolute inset-1 bg-gradient-to-bl from-white/5 via-transparent to-black/40 rounded-full"></div>
+                                <div class="absolute inset-8 border border-zinc-700/30 rounded-full"></div>
+                                <div class="absolute inset-16 border border-zinc-700/50 rounded-full"></div>
+                                <div class="absolute inset-24 border border-zinc-800/80 rounded-full"></div>
+                                
+                                <div id="lpCenterLabel" class="w-[32%] h-[32%] bg-cozyCream rounded-full flex items-center justify-center border-2 border-slateIndigo/40 transition-colors duration-500">
+                                    <div class="w-4 h-4 bg-slateIndigo-dark rounded-full border border-black/60 flex items-center justify-center shadow-inner">
+                                        <div class="w-1 h-1 bg-nySunset rounded-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 정교한 메탈 톤암 -->
+                            <svg class="absolute top-2 right-2 w-36 h-36 pointer-events-none z-20 overflow-visible" viewBox="0 0 100 100">
+                                <g class="tonearm" id="tonearm">
+                                    <circle cx="24" cy="24" r="10" fill="url(#brassGrad)" stroke="#2b3543" stroke-width="1.5"/>
+                                    <circle cx="24" cy="24" r="4" fill="#1a222c" />
+                                    <path d="M 24 24 Q 45 35 48 65 Q 49 72 45 80" fill="none" stroke="#e3d6be" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M 41 78 L 47 84 L 41 87 Z" fill="#1a222c" stroke="#dcaa54" stroke-width="0.75" />
+                                    <line x1="45" y1="84" x2="49" y2="86" stroke="#dcaa54" stroke-width="1"/>
+                                </g>
+                                <defs>
+                                    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#eed09b" />
+                                        <stop offset="50%" stop-color="#dcaa54" />
+                                        <stop offset="100%" stop-color="#b5832a" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <!-- 곡정보 -->
+                        <div class="bg-slateIndigo text-cozyCream p-5 rounded-xl border border-cozyCream/10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
+                            <div class="text-center sm:text-left space-y-1 flex-grow">
+                                <h4 id="playerSongTitle" class="font-cinematic text-2xl text-cozyCream">Select a Record</h4>
+                                <p id="playerSongArtist" class="text-nySunset font-handwritten text-xl">Choose a year and track</p>
+                            </div>
+                            
+                            <!-- 오디오 VU 게이지 -->
+                            <div class="flex items-center gap-1.5 h-6 bg-slateIndigo-dark px-3 py-1 rounded-full border border-white/5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-nySunset/30 animate-pulse" id="gauge1"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-nySunset/30 animate-pulse" id="gauge2"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-nySunset/30" id="gauge3"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-nySunset/30" id="gauge4"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-nyBrick/30" id="gauge5"></span>
+                            </div>
+                        </div>
+
+                        <!-- 비디오 마운트 -->
+                        <div class="bg-black/85 rounded-xl overflow-hidden border border-cozyCream/20 aspect-video relative max-w-md mx-auto shadow-2xl">
+                            <div id="videoContainer" class="w-full h-full flex flex-col items-center justify-center text-center p-6 space-y-2 text-stone-500">
+                                <span class="text-3xl text-nySunset"><i class="fa-solid fa-compact-disc animate-spin"></i></span>
+                                <p class="text-xs uppercase tracking-wider">Acoustic Video Console</p>
+                            </div>
+                        </div>
+
+                        <!-- 일화 및 설명 (Liner Notes) -->
+                        <div class="bg-stone-900/60 p-5 rounded-xl border border-white/5 space-y-2">
+                            <h5 class="font-cinematic text-sm text-nySunset tracking-wider uppercase flex items-center gap-2">
+                                <i class="fa-solid fa-pen-nib"></i> Behind the Song
+                            </h5>
+                            <p id="playerSongStory" class="text-sm font-light text-stone-300 leading-relaxed">
+                                원하는 연도의 폴라로이드를 클릭한 다음 트랙리스트에서 음악을 플레이해 보세요.
+                            </p>
+                        </div>
+
+                        <!-- Artist's Other Meta-Hits -->
+                        <div id="recommendationsSection" class="hidden bg-slateIndigo-dark/80 p-5 rounded-xl border border-white/5 space-y-3">
+                            <h5 class="text-xs text-nySunset-light tracking-widest uppercase"><i class="fa-solid fa-music mr-2"></i>ARTIST'S OTHER HIGH-VIEW HITS</h5>
+                            <div id="recommendationList" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <!-- Dynamic JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-6 mt-20 pt-8 border-t border-slateIndigo-light/20 flex flex-col sm:flex-row justify-between items-center gap-6 text-xs text-stone-500 font-light">
+        <p>© 1990-1999 THE SPLITTER. PRODUCED FOR THE LOVERS OF ACOUSTIC MEMORIES.</p>
+        <div class="flex gap-4 items-center">
+            <span class="hover:text-nySunset transition-colors">VANILLA JS PROJECT</span>
+            <span>•</span>
+            <button onclick="triggerEasterEgg()" class="hover:text-nySunset transition-colors flex items-center gap-1.5 focus:outline-none" title="Find Hidden Record">
+                <span class="animate-spin" style="animation-duration: 8s;"><i class="fa-solid fa-compact-disc text-nySunset"></i></span>
+                <span class="font-medium text-[10px]">Easter Egg</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        // 전설적인 90년대 공식 연말 결산 점수 기반 데이터베이스 고증
+        const ARCHIVE_DATABASE = {
+            1990: [
+                { rank: 1, title: "Hold On", artist: "Wilson Phillips", ytId: "uIbXvaE39wM", color: "#993a2b", story: "전설적인 그룹 비치 보이스와 마마스 앤 파파스 멤버들의 자녀가 결성한 여성 트리오의 아름다운 하모니 명곡입니다. '하루만 버텨봐, 인생은 잘 풀릴 거야'라는 치유의 메세지로 당시 전 세계 청년들에게 거대한 감정적 해방감을 주었습니다." },
+                { rank: 2, title: "It Must Have Been Love", artist: "Roxette", ytId: "k2C5TjS2sh4", color: "#2b3543", story: "영화 '귀여운 여인(Pretty Woman)'의 가장 먹먹한 고독의 엔딩 크레딧에 실렸던 스웨덴 출신 록셋의 애절한 발라드입니다. 시린 가을비가 떨어지는 날의 연인들의 마음을 완전히 관통했던 명품 기타 팝 트랙입니다." },
+                { rank: 3, title: "Nothing Compares 2 U", artist: "Sinéad O'Connor", ytId: "0-EF60neguk", color: "#4b533a", story: "천재 싱어송라이터 프린스(Prince)가 미발매 상태로 남겨두었던 숨은 곡을 시네이드 오코너가 극도로 쓸쓸하고 처연한 독창적 미니멀 어쿠스틱 분위기로 재창조했습니다." },
+                { rank: 4, title: "Poison", artist: "Bell Biv DeVoe", ytId: "hgnhVcyLy1I", color: "#993a2b", story: "전통적 R&B 보컬 그룹 '뉴 에디션'에서 갈라져 나온 멤버들이 뉴 잭 스윙이라는 하이브리드 음악 장르를 완성하고 대중화의 불길을 지핀 클래식입니다." },
+                { rank: 5, title: "Vogue", artist: "Madonna", ytId: "lTaXtWWR16A", color: "#2b3543", story: "마돈나가 뉴욕 게이 클럽 언더그라운드에서 유행하던 '보깅(Voguing)' 댄스를 발견하고 수면 위로 끌어올린 메가 히트 하우스 트랙입니다." }
+            ],
+            1991: [
+                { rank: 1, title: "(Everything I Do) I Do It for You", artist: "Bryan Adams", ytId: "Y0pdQU87dc8", color: "#4b533a", story: "영화 '의적 로빈후드' OST로 삽입되어 빌보드 연속 장기 1위 수성이라는 기네스급 행진을 이어갔던 브라이언 아담스의 명품 록 발라드입니다." },
+                { rank: 2, title: "I Wanna Sex You Up", artist: "Color Me Badd", ytId: "Oxu3pq319r0", color: "#993a2b", story: "어쿠스틱한 아카펠라 하모니가 일품인 남성 그룹 컬러 미 배드의 초 메가 히트곡입니다." },
+                { rank: 3, title: "Gonna Make You Sweat", artist: "C+C Music Factory", ytId: "LaTGrV58wec", color: "#2b3543", story: "Everybody Dance Now! 도입부 한 구절로 세상을 장악한 댄스 하우스 명작입니다." },
+                { rank: 4, title: "Rush Rush", artist: "Paula Abdul", ytId: "yqyIaNWP0T0", color: "#993a2b", story: "80년대 댄싱 퀸 폴라 압둘이 부른 슬로우 템포의 어쿠스틱 오케스트라 팝 발라드입니다. 배우 키아누 리브스가 출연한 로맨스 뮤비로도 유명합니다." },
+                { rank: 5, title: "One More Try", artist: "Timmy T", ytId: "hcEaUJoo0NE", color: "#2b3543", story: "자신의 침실에서 간이 신디사이저로 수줍게 편곡한 데모곡이 라디오 전파를 타며 미국 차트 정상을 평정하게 된 기적 같은 트랙입니다." }
+            ],
+            1992: [
+                { rank: 1, title: "End of the Road", artist: "Boyz II Men", ytId: "zDKO6XYXioc", color: "#2b3543", story: "전 세계에 R&B 보컬 아카펠라 붐을 주도한 보이즈 투 멘의 명품 시대 개막작입니다." },
+                { rank: 2, title: "Baby Got Back", artist: "Sir Mix-a-Lot", ytId: "w59e20ijOpE", color: "#4b533a", story: "대중 매체가 주입한 지나치게 마른 체형 선호 기준을 향해 유쾌하고 직설적인 찬미를 던진 골목길 힙합 명작입니다." },
+                { rank: 3, title: "Jump", artist: "Kris Kross", ytId: "010KyIQjkTk", color: "#993a2b", story: "청소년들이 청바지와 티셔츠를 거꾸로 겹쳐 입는 '백워드 패션' 열풍을 불게 만든 주역, 꼬마 래퍼 듀오 크리스 크로스의 대히트작입니다." },
+                { rank: 4, title: "Save the Best for Last", artist: "Vanessa Williams", ytId: "5EdmHSTwmWY", color: "#2b3543", story: "스캔들로 시련을 겪었던 전직 미스 아메리카 바네사 윌리엄스가 보컬 아티스트로서 가치를 입증한 감동적인 발라드입니다." },
+                { rank: 5, title: "Under the Bridge", artist: "Red Hot Chili Peppers", ytId: "GLvohMXgcBo", color: "#4b533a", story: "펑크 록 밴드 RHCP가 가을날 고독한 도시의 어두운 이면과 우울한 기억을 몽환적인 일렉 기타 리프에 담아 노래한 명곡입니다." }
+            ],
+            1993: [
+                { rank: 1, title: "I Will Always Love You", artist: "Whitney Houston", ytId: "3JWTaaS7LdU", color: "#2b3543", story: "영화 '보디가드'의 폭발적 흥행과 더불어 90년대 보컬 디바의 위상을 인류 역사상 최정점으로 올려놓은 휘트니 휴스턴의 시그니처송입니다." },
+                { rank: 2, title: "Whoomp! (There It Is)", artist: "Tag Team", ytId: "ffCEr327W54", color: "#4b533a", story: "미국 전역의 스포츠 경기장과 골목길 파티 씬을 장악한 전설적인 힙합 클래식 비트입니다." },
+                { rank: 3, title: "Can't Help Falling in Love", artist: "UB40", ytId: "Ajp0Uaw4rqo", color: "#4b533a", story: "엘비스 프레슬리의 원곡을 영국 출신의 레게 팝 밴드가 나른하고 상쾌한 레게풍 어쿠스틱 비트로 믹싱해 정상을 차지했습니다." },
+                { rank: 4, title: "That's the Way Love Goes", artist: "Janet Jackson", ytId: "XL8E0fsf07g", color: "#993a2b", story: "오빠 마이클 잭슨의 그림자를 지우고 어반 알앤비 퀸으로서 완벽히 자리를 굳힌 자넷 잭슨의 수작입니다." },
+                { rank: 5, title: "Freak Me", artist: "Silk", ytId: "Ry6XUsow4Vg", color: "#2b3543", story: "짙고 관능적인 보컬 하모니를 앞세운 전형적인 90년대 슬로우 잼 알앤비의 절정입니다." }
+            ],
+            1994: [
+                { rank: 1, title: "The Sign", artist: "Ace of Base", ytId: "iqu132vTl5Y", color: "#4b533a", story: "스웨덴 출신의 혼성 그룹 에이스 오브 베이스가 빚어낸 따뜻한 미디엄 템포의 유로-레게 테크노 명작입니다." },
+                { rank: 2, title: "I Swear", artist: "All-4-One", ytId: "25rL-ooWICU", color: "#993a2b", story: "컨트리 원곡에 올포원이 감미로운 아카펠라 화음을 입혀 전 세계 최고의 프로포즈 축가로 등극시킨 낭만 명작입니다." },
+                { rank: 3, title: "I'll Make Love to You", artist: "Boyz II Men", ytId: "fV8vB1BB2qc", color: "#2b3543", story: "거장 베이비페이스가 이 보컬 그룹만을 위해 수놓은 천상의 R&B 발라드 멜로디 라인입니다." },
+                { rank: 4, title: "The Power of Love", artist: "Celine Dion", ytId: "Y8HOfcYWZoo", color: "#2b3543", story: "독보적인 음역대와 투명한 성량을 지닌 셀린 디온을 세계 디바의 자리에 완전히 안착시킨 파워 발라드입니다." },
+                { rank: 5, title: "Hero", artist: "Mariah Carey", ytId: "0IA3ZvCkRkQ", color: "#993a2b", story: "어렵고 힘든 고난 속에서도 우리 마음속에 숨어 있는 영웅(용기)을 믿으라는 가슴 아린 감동적인 위로 송입니다." }
+            ],
+            1995: [
+                { rank: 1, title: "Gangsta's Paradise", artist: "Coolio", ytId: "fPO76Jlnz6c", color: "#2b3543", story: "스티비 원더의 어두운 명작 비트를 샘플링하여, 빈민가 청년들의 비극적인 현실과 고독을 엄숙하게 읊조린 명작 랩 트랙입니다." },
+                { rank: 2, title: "Waterfalls", artist: "TLC", ytId: "8WEtxJ4-sh4", color: "#4b533a", story: "당대 최고 아이코닉 여성 힙합 R&B 트리오 TLC가 너무 성급하게 환상을 쫓지 말라고 속삭이는 감미로운 일침 트랙입니다." },
+                { rank: 3, title: "Creep", artist: "TLC", ytId: "LlZydtG3xqI", color: "#4b533a", story: "연인의 소홀함에 조용히 반항하며 고독을 참는 감각적인 네오 소울 R&B의 교과서적 비트입니다." },
+                { rank: 4, title: "Kiss from a Rose", artist: "Seal", ytId: "hDd2G_V1rzc", color: "#993a2b", story: "영화 '배트맨 포에버'의 명품 연계 사운드 트랙으로 신비로운 중세풍 오케스트레이션과 씰의 영혼 넘치는 목소리가 조우했습니다." },
+                { rank: 5, title: "On Bended Knee", artist: "Boyz II Men", ytId: "jSUSFow70no", color: "#2b3543", story: "이전 1위 곡이었던 자신들의 곡을 스스로 끌어내리며 차트 1위 자리를 계승해가는 경이로운 전설을 장식한 알앤비 발라드입니다." }
+            ],
+            1996: [
+                { rank: 1, title: "Macarena", artist: "Los Del Rio", ytId: "zWaymcVmJ-A", color: "#993a2b", story: "한 번 들으면 잊을 수 없는 쾌활한 라틴 리듬과 중독성 높은 팔 동작 군무로 당시 전 세계 하이틴 축제를 완전히 평정한 댄스곡입니다." },
+                { rank: 2, title: "One Sweet Day", artist: "Mariah Carey & Boyz II Men", ytId: "UXxRyNvTPr8", color: "#2b3543", story: "머라이어 캐리의 투명한 고음 소프라노와 보이즈 투 멘의 화음이 정교하게 만난 빌보드 16주 연속 정수 수성 추모송입니다." },
+                { rank: 3, title: "Because You Loved Me", artist: "Celine Dion", ytId: "ReUpQWdGEVM", color: "#2b3543", story: "나의 날개가 되어 준 고마운 사람에게 바치는 따뜻하고 기품 넘치는 셀린 디온의 오케스트라 명품 발라드입니다." },
+                { rank: 4, title: "Nobody Knows", artist: "The Tony Rich Project", ytId: "9k-Y8b_oG8s", color: "#4b533a", story: "헤어짐의 뒤안길에서 연인을 가슴 아프게 그리워하는 고독을 나직한 어쿠스틱 통기타와 드럼 비트 위에 실어 부른 명곡입니다." },
+                { rank: 5, title: "Always Be My Baby", artist: "Mariah Carey", ytId: "LfRNRymrv9k", color: "#993a2b", story: "어깨를 기분 좋게 좌우로 들썩이게 만드는 미디엄 템포 R&B 비트에 담아낸 영원한 사랑 고백 송입니다." }
+            ],
+            1997: [
+                { rank: 1, title: "Candle in the Wind 1997", artist: "Elton John", ytId: "OefdqK3jKi0", color: "#4b533a", story: "다이애나 왕세자비의 서거 소식을 듣고 슬퍼한 엘튼 존이, 그녀의 장례식을 위해 헌정 편곡하여 피아노로 울려 보낸 영혼의 세레나데입니다." },
+                { rank: 2, title: "You Were Meant for Me", artist: "Jewel", ytId: "UNo0QQ9X_v8", color: "#4b533a", story: "어쿠스틱 포크 부흥기의 꽃 주얼의 대표작입니다. '비가 오면 커피를 타고 널 생각해' 같은 나직하고 사소한 일상의 가삿말이 매력적입니다." },
+                { rank: 3, title: "I'll Be Missing You", artist: "Puff Daddy & Faith Evans", ytId: "NKMtZm2YuBE", color: "#2b3543", story: "동부 힙합의 제왕 비기(The Notorious B.I.G.)의 죽음에 바쳐진 엄숙하고 따뜻한 영혼의 소울 힙합 아카이브입니다." },
+                { rank: 4, title: "Un-Break My Heart", artist: "Toni Braxton", ytId: "GZgn8sc-hwY", color: "#993a2b", story: "토니 브랙스턴의 묵직하고 가슴 저미는 저음역대의 매력을 극대화한 슬픈 연가입니다." },
+                { rank: 5, title: "Can't Nobody Hold Me Down", artist: "Puff Daddy", ytId: "8_O8_k7A8o8", color: "#2b3543", story: "샘플링 장인의 세련된 손길로 골반 드럼 소스를 세련되게 얹어내 당해 클럽 힙합 트렌드를 선도한 세련된 트랙입니다." }
+            ],
+            1998: [
+                { rank: 1, title: "Too Close", artist: "Next", ytId: "kwEZRPkAAu8", color: "#2b3543", story: "90년대 매끄럽고 도회적인 어반 소울 R&B의 그루브를 대표하는 수작입니다." },
+                { rank: 2, title: "The Boy Is Mine", artist: "Brandy & Monica", ytId: "qSIOp_KSeM4", color: "#993a2b", story: "당대 여성 알앤비 씬의 라이벌 브랜디와 모니카가 하나의 남자를 두고 벌이는 매혹적인 하모니 배틀송입니다." },
+                { rank: 3, title: "You're Still the One", artist: "Shania Twain", ytId: "7q_YI4z2M80", color: "#4b533a", story: "컨트리 장르의 순수함에 대중적인 팝 편곡을 입힌 거장 샤니아 트웨인의 부드럽고 편안한 컨트리 팝 명곡입니다." },
+                { rank: 4, title: "Truly Madly Deeply", artist: "Savage Garden", ytId: "BQ0mxQXmLsk", color: "#4b533a", story: "호주 출신 듀오 새비지 가든이 아주 포근하고 아련한 신디사이저 어쿠스틱 드림 팝 보컬 리프로 가을을 따뜻하게 안아준 곡입니다." },
+                { rank: 5, title: "How Do I Live", artist: "LeAnn Rimes", ytId: "MUFasgH1_c8", color: "#993a2b", story: "컨트리 신동 리앤 라임즈가 부른 극적인 대작 발라드로, '네가 없으면 난 어떻게 살지'라는 절박한 호소가 장기 롱런했습니다." }
+            ],
+            1999: [
+                { rank: 1, title: "Believe", artist: "Cher", ytId: "tcL717h_vCs", color: "#993a2b", story: "역사상 최초로 보컬 오토튠(Auto-Tune)을 적극적 편곡 요소로 활용해 세기말 지구 전체를 사이버 테크 열풍으로 몰고 간 명곡입니다." },
+                { rank: 2, title: "No Scrubs", artist: "TLC", ytId: "FrLequ6dUdM", color: "#4b533a", story: "주머니는 텅 비고 노력은 하지 않으면서 오직 겉멋에만 취한 이들을 유쾌하게 고발한 세기말 최고의 걸 파워 R&B 마스터피스입니다." },
+                { rank: 3, title: "Angel", artist: "Sarah McLachlan", ytId: "i1GmxMTwUgs", color: "#4b533a", story: "영화 '시티 오브 엔젤'의 엔딩에 삽입되어 깊은 위로를 건넸던 사라 맥라클란의 눈물샘을 자극하는 아름다운 피아노 발라드입니다." },
+                { rank: 4, title: "Heartbreak Hotel", artist: "Whitney Houston", ytId: "K96rG0A6m0g", color: "#2b3543", story: "디바 휘트니 휴스턴이 당대 최고의 세 가창가들과 함께 아주 세련된 세기말 어반 힙합 알앤비 그루브를 장식한 명곡입니다." },
+                { rank: 5, title: "...Baby One More Time", artist: "Britney Spears", ytId: "C-u5WLJ9Yk4", color: "#993a2b", story: "지구 전체에 스쿨 걸 패션 신드롬과 요정 팝 시대를 개막한 강렬한 피아노 3화음 도입부 인트로를 탑재한 세기말 메가 히트 클래식입니다." }
+            ]
+        };
+
+        // 📀 10개 연도별 숨겨진 이스터에그 명반 데이터베이스 고증
+        const EASTER_EGG_DATABASE = {
+            1990: { title: "Enjoy the Silence", artist: "Depeche Mode", ytId: "aGSKrC7dDbY", color: "#161b22", story: "90년대 초반 일렉트로닉 신스팝의 어두운 밤바다 같은 위대한 걸작입니다. 묵직하고 서늘하게 깔리는 아날로그 베이스 루프와 지포스 신디 리프가 만났을 때 뿜어져 나오는 감성을 만끽해 보세요." },
+            1991: { title: "Smells Like Teen Spirit", artist: "Nirvana", ytId: "hTWKbfoikeg", color: "#2b3543", story: "90년대 시애틀 그런지 록 역사를 개막하고 주류 팝스타들의 자리를 강탈한 청춘의 송가입니다. 거칠고 투박한 아날로그 파워코드가 턴테이블 바늘을 타고 울려 퍼집니다." },
+            1992: { title: "Friday I'm in Love", artist: "The Cure", ytId: "mGgMZpGYiy8", color: "#eed09b", story: "우울의 끝을 달리던 고딕 밴드 더 큐어가 수줍고 상쾌한 어쿠스틱 기타 리프로 금요일의 찬란한 사랑을 축하한 클래식 모던록 트랙입니다." },
+            1993: { title: "Creep", artist: "Radiohead", ytId: "XFkzRNyygfk", color: "#73261a", story: "전 세계 고독한 아웃사이더들의 마음에 단단히 박혀버린 라디오헤드의 명곡입니다. 톰 요크의 쓸쓸한 독백과 정교한 디스토션의 긁힘이 수트케이스 안에서 울립니다." },
+            1994: { title: "Zombie", artist: "The Cranberries", ytId: "6Ejga4kJUts", color: "#424f5e", story: "아일랜드의 슬픈 분쟁 역사를 돌로레스 특유의 요들링 보컬과 묵직한 하드 록 드럼 리프에 담아 저항한 얼터너티브 명곡 중의 명곡입니다." },
+            1995: { title: "Wonderwall", artist: "Oasis", ytId: "6hzrDeceEKc", color: "#b5832a", story: "영국의 국민 밴드 오아시스를 세계의 황제로 만든 감동적인 어쿠스틱 찬가입니다. 가을 해질녘 벤치에 앉아 한 줄기 햇살을 받으며 듣기 가장 어울립니다." },
+            1996: { title: "Don't Look Back In Anger", artist: "Oasis", ytId: "r8OipmKFDeM", color: "#1a222c", story: "브릿팝의 자존심 오아시스의 인생 찬가입니다. '분노 속에 뒤돌아보지 마라'라는 거칠지만 따뜻한 후렴 가사는 90년대를 보낸 이들의 심장을 뜨겁게 덥혀줍니다." },
+            1997: { title: "Bitter Sweet Symphony", artist: "The Verve", ytId: "1lyu1KKWT74", color: "#2b3543", story: "찬란하게 울리는 정교한 클래식 현악 샘플링 인트로와 삶의 양면성을 노래한 쓸쓸한 시가 만나 90년대 후반의 공기 자체를 지배했던 명작입니다." },
+            1998: { title: "Iris", artist: "Goo Goo Dolls", ytId: "NdYWuo9OqwY", color: "#993a2b", story: "영화 '시티 오브 엔젤'에 수록되어 전 세계의 눈물을 훔친 록 발라드의 대작입니다. 호소력 짙은 보컬과 잔잔한 슬라이드 어쿠스틱 기타가 심장을 강하게 저밉니다." },
+            1999: { title: "Coffee & TV", artist: "Blur", ytId: "6AdDLhPw_f8", color: "#eed09b", story: "나른하고 상쾌한 영국의 빈티지 인디 팝 사운드의 정수입니다. 귀여운 우유팩의 험난한 모험이 그려지는 뮤직비디오와 찬영이 사랑하는 나른한 소파용 음악입니다." }
+        };
+
+        const ARTIST_HITS_POOLS = {
+            "Wilson Phillips": [{ title: "Release Me", ytId: "lUjpXXvyAIw" }, { title: "You're in Love", ytId: "vH_K-NOfB_c" }],
+            "Roxette": [{ title: "Listen to Your Heart", ytId: "wp-qNBryyzQ" }, { title: "The Look", ytId: "ll8-7Z6Sg2A" }],
+            "Sinéad O'Connor": [{ title: "Nothing Compares (Live)", ytId: "NAOKzvL8dgk" }, { title: "Mandinka", ytId: "mXWb39B7GvE" }],
+            "Bell Biv DeVoe": [{ title: "Poison (Lyrics)", ytId: "oBc0vt5-c_s" }, { title: "Do Me!", ytId: "9S9S_Z6O0g8" }],
+            "Madonna": [{ title: "Like a Prayer", ytId: "79fzeNUqQbQ" }, { title: "Frozen", ytId: "XS08CkXdJKo" }],
+            "Bryan Adams": [{ title: "Heaven", ytId: "s6TtwR2F1Oc" }, { title: "Summer of '69", ytId: "eFjjO_lhXS0" }],
+            "Color Me Badd": [{ title: "All 4 Love", ytId: "vb6LuiZqRYQ" }, { title: "I Adore Mi Amor", ytId: "92NdfSeOLA0" }],
+            "C+C Music Factory": [{ title: "Things That Make You", ytId: "XF2ayWcJfxo" }, { title: "Here We Go Let's Rock", ytId: "1-S9S_z6o88" }],
+            "Paula Abdul": [{ title: "Straight Up", ytId: "El1kgCqD7rk" }, { title: "Opposites Attract", ytId: "xweiQ_cn2Dg" }],
+            "Timmy T": [{ title: "What Will I Do", ytId: "hcEaUJoo0NE" }, { title: "One More Try (Lyrics)", ytId: "5av4IcadLWM" }],
+            "Boyz II Men": [{ title: "I'll Make Love to You", ytId: "fV8vB1BB2qc" }, { title: "On Bended Knee", ytId: "jSUSFow70no" }],
+            "Sir Mix-a-Lot": [{ title: "Posse on Broadway", ytId: "QElKVs56z48" }, { title: "Baby Got Back", ytId: "w59e20ijOpE" }],
+            "Kris Kross": [{ title: "Warm It Up", ytId: "9S9S_Z9o8g8" }, { title: "Alright", ytId: "9S_zo9f877g" }],
+            "Vanessa Williams": [{ title: "Colors of the Wind", ytId: "O9MvdMqK810" }, { title: "Dreamin'", ytId: "89sS_zo9f89g" }],
+            "Red Hot Chili Peppers": [{ title: "Californication", ytId: "YlUKcNNmyWK" }, { title: "Otherside", ytId: "rn_YodiJO6k" }],
+            "Whitney Houston": [{ title: "I Have Nothing", ytId: "FxYw0X8AJTo" }, { title: "Run to You", ytId: "h9rCobRl-Cg" }],
+            "Tag Team": [{ title: "Addams Family Whoomp", ytId: "9sS_zo9f877" }, { title: "Whoomp! (Instrumental)", ytId: "9sS_zo9f88g" }],
+            "UB40": [{ title: "Red Red Wine", ytId: "zXt5MeMBRyM" }, { title: "Kingston Town", ytId: "fT1Xp6fX-Zg" }],
+            "Janet Jackson": [{ title: "Together Again", ytId: "vfK5QhZ9Q78" }, { title: "All for You", ytId: "J551gD8S_yE" }],
+            "Silk": [{ title: "Lose Control", ytId: "89sS_zo9f89g" }, { title: "Meeting in Bedroom", ytId: "89sS_zo9f88g" }],
+            "Ace of Base": [{ title: "All That She Wants", ytId: "d73tiBBgFiY" }, { title: "Beautiful Life", ytId: "v9hdMSr6Duc" }],
+            "All-4-One": [{ title: "I Can Love You", ytId: "9S9S_Z9f8gg" }, { title: "I Swear (Video)", ytId: "cVpvlaKfLQc" }],
+            "Celine Dion": [{ title: "My Heart Will Go On", ytId: "3gK_gXdwLo8" }, { title: "It's All Coming Back", ytId: "pDxjFJWX3_8" }],
+            "Mariah Carey": [{ title: "Always Be My Baby", ytId: "LfRNRymrv9k" }, { title: "Fantasy", ytId: "qq09UkPRdFY" }],
+            "Coolio": [{ title: "Fantastic Voyage", ytId: "a3Qh0g-O8jg" }, { title: "C U When U Get There", ytId: "actS9S_zo98" }],
+            "TLC": [{ title: "Creep", ytId: "LlZydtG3xqI" }, { title: "Unpretty", ytId: "g2gy1Evb1Kg" }],
+            "Seal": [{ title: "Crazy", ytId: "1A0MPWRHsLo" }, { title: "Fly Like an Eagle", ytId: "m_S9S_z6o8g" }],
+            "Los Del Rio": [{ title: "Macarena Christmas", ytId: "89sS_zo9f88g" }, { title: "Mas Macarena", ytId: "8BMnz4i2dM8" }],
+            "The Tony Rich Project": [{ title: "Like a Woman", ytId: "9sS_zo9f88g" }, { title: "Nobody Knows (Style)", ytId: "9k-Y8b_oG8s" }],
+            "Elton John": [{ title: "Can You Feel the Love", ytId: "fTtgVSxKLe4" }, { title: "Circle of Life", ytId: "GibiNy4d4gc" }],
+            "Jewel": [{ title: "Hands", ytId: "89sS_zo9f89g" }, { title: "Foolish Games (Hits)", ytId: "UNo0QQ9X_v0" }],
+            "Puff Daddy": [{ title: "I'll Be Missing You", ytId: "NKMtZm2YuBE" }, { title: "Victory", ytId: "89sS_zo9f88g" }],
+            "Puff Daddy & Faith Evans": [{ title: "Victory", ytId: "89sS_zo9f88g" }, { title: "I'll Be Missing You", ytId: "yVX52rZipbo" }],
+            "Toni Braxton": [{ title: "Makin' Me High", ytId: "9S9S_Z9o8gg" }, { title: "Un-Break My Heart", ytId: "juYY4In4srg" }],
+            "Next": [{ title: "Wifey", ytId: "9sS_zo9f88g" }, { title: "Too Close (Lyrics)", ytId: "ogkyyPbun_U" }],
+            "Shania Twain": [{ title: "Man! Feel Like Woman", ytId: "ZJL4UGSbeFg" }, { title: "From This Moment On", ytId: "a-S9S_z6o8g" }],
+            "Savage Garden": [{ title: "To the Moon and Back", ytId: "H98S_v_987s" }, { title: "Truly Madly Deeply", ytId: "BQ0mxQXmLsk" }],
+            "LeAnn Rimes": [{ title: "Can't Fight Moonlight", ytId: "fK9D18pM8_M" }, { title: "How Do I Live", ytId: "MUFasgH1_c8" }],
+            "Cher": [{ title: "Turn Back Time", ytId: "BsKbwR7WXN4" }, { title: "Believe (4K Video)", ytId: "GDBW3BwxXVs" }],
+            "Sarah McLachlan": [{ title: "Adia", ytId: "8_8k_N8g0bB" }, { title: "Building a Mystery", ytId: "89sS_zo9f88g" }],
+            "Whitney Houston feat. Faith Evans": [{ title: "My Love Is Your Love", ytId: "8_O8_k7A8o8" }, { title: "Heartbreak Hotel", ytId: "K96rG0A6m0g" }],
+            "Britney Spears": [{ title: "Sometimes", ytId: "t09sS_zo98g" }, { title: "Baby One More Time", ytId: "1dfhNimhwNM" }],
+            "Oasis": [{ title: "Wonderwall", ytId: "6hzrDeceEKc" }, { title: "Live Forever", ytId: "i_2mWhfOhGU" }],
+            "Depeche Mode": [{ title: "Personal Jesus", ytId: "u1xrNaTO1bI" }, { title: "Policy of Truth", ytId: "M2VBmG0WXA" }],
+            "Nirvana": [{ title: "Come as You Are", ytId: "vabnZ9-ex7o" }, { title: "Lithium", ytId: "PJGpb7up0gY" }],
+            "The Cure": [{ title: "Lovesong", ytId: "hX04h3z79uM" }, { title: "Pictures of You", ytId: "UmFFTo8Xn78" }],
+            "Radiohead": [{ title: "Karma Police", ytId: "1uYWYWPc9HU" }, { title: "No Surprises", ytId: "u5CVsCnxyXg" }],
+            "The Cranberries": [{ title: "Linger", ytId: "G6Kspj3OO0s" }, { title: "Dreams", ytId: "Yam5uK3u3B4" }],
+            "The Verve": [{ title: "Lucky Man", ytId: "vX8Xb_Z6o8g" }, { title: "The Drugs Don't Work", ytId: "ToQ0n3Z1kbk" }],
+            "Goo Goo Dolls": [{ title: "Slide", ytId: "yP4q_M2ZgU8" }, { title: "Black Balloon", ytId: "S-zo9f877g8" }],
+            "Blur": [{ title: "Song 2", ytId: "SSbBvKaM_fA" }, { title: "Girls & Boys", ytId: "WDswiT87oo8" }]
+        };
+
+        let currentActiveYear = null;
+
+        // --- 🌐 글로벌 번역 텍스트 구조 ---
+        const TRANSLATIONS = {
+            ko: {
+                "nav-archive": "Billboard Archive",
+                "nav-guestbook": "Guestbook",
+                "header-sub": "\"턴테이블 암(바늘)을 회전하는 LP 위에 얹으며.\"",
+                "header-title": "THE BILLBOARD JUKEBOX",
+                "polaroid-sec-title": "Polaroid Memories",
+                "polaroid-sec-sub": "원하는 연도의 포토 카드를 한 장 선택해 보세요",
+                "tap-guide": "* 노래를 선택하면 톤암이 LP 위에 얹어지며 곡의 상세 정보가 소환됩니다",
+                "deck-brand": "<i class='fa-solid fa-volume-high mr-2'></i>THE ACOUSTIC SUITCASE DECK"
+            },
+            en: {
+                "nav-archive": "Jukebox Archive",
+                "nav-guestbook": "Guestbook Board",
+                "header-sub": "\"Putting the stylus down onto the rotating vinyl track.\"",
+                "header-title": "THE BILLBOARD JUKEBOX",
+                "polaroid-sec-title": "Polaroid Memories",
+                "polaroid-sec-sub": "Select an album snapshot from the pocket",
+                "tap-guide": "* Click a song to drop the stylus needle down onto the record sleeve",
+                "deck-brand": "<i class='fa-solid fa-volume-high mr-2'></i>THE ACOUSTIC SUITCASE DECK"
+            }
+        };
+
+        function getArtistRecommendations(artistName, currentTitle) {
+            const pool = ARTIST_HITS_POOLS[artistName] || [];
+            let filtered = pool.filter(item => item.title.toLowerCase().trim() !== currentTitle.toLowerCase().trim());
+            
+            if (filtered.length < 3) {
+                const generic90s = [
+                    { title: "I Will Always Love You", artist: "Whitney Houston", ytId: "3JWTaaS7LdU" },
+                    { title: "Under the Bridge", artist: "Red Hot Chili Peppers", ytId: "GLvohMXgcBo" },
+                    { title: "No Scrubs", artist: "TLC", ytId: "FrLequ6dUdM" },
+                    { title: "...Baby One More Time", artist: "Britney Spears", ytId: "C-u5WLJ9Yk4" }
+                ];
+                for (let item of generic90s) {
+                    if (filtered.length >= 3) break;
+                    if (item.title.toLowerCase().trim() !== currentTitle.toLowerCase().trim() && !filtered.some(f => f.title.toLowerCase().trim() === item.title.toLowerCase().trim())) {
+                        filtered.push(item);
+                    }
+                }
+            }
+            return filtered.slice(0, 3);
+        }
+
+        let audioCtx = null;
+        let crackleNode = null;
+        let ambientNode = null;
+        let isCracklePlaying = false;
+
+        function startAmbientSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            const bufferSize = 2.5 * audioCtx.sampleRate;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                let white = Math.random() * 2 - 1;
+                let pop = 0;
+                if (Math.random() > 0.9995) {
+                    pop = (Math.random() * 2 - 1) * 0.45;
+                }
+                output[i] = white * 0.012 + pop * 0.15;
+            }
+
+            crackleNode = audioCtx.createBufferSource();
+            crackleNode.buffer = noiseBuffer;
+            crackleNode.loop = true;
+
+            const crackleFilter = audioCtx.createBiquadFilter();
+            crackleFilter.type = 'lowpass';
+            crackleFilter.frequency.value = 1300; 
+
+            const crackleGain = audioCtx.createGain();
+            crackleGain.gain.value = 0.07; 
+
+            crackleNode.connect(crackleFilter);
+            crackleFilter.connect(crackleGain);
+            crackleGain.connect(audioCtx.destination);
+
+            const ambBufferSize = 4.0 * audioCtx.sampleRate;
+            const ambBuffer = audioCtx.createBuffer(1, ambBufferSize, audioCtx.sampleRate);
+            const ambOutput = ambBuffer.getChannelData(0);
+
+            let lastOut = 0.0;
+            for (let i = 0; i < ambBufferSize; i++) {
+                let white = Math.random() * 2 - 1;
+                ambOutput[i] = (lastOut * 0.98 + white * 0.02);
+                lastOut = ambOutput[i];
+            }
+
+            ambientNode = audioCtx.createBufferSource();
+            ambientNode.buffer = ambBuffer;
+            ambientNode.loop = true;
+
+            const ambFilter = audioCtx.createBiquadFilter();
+            ambFilter.type = 'bandpass';
+            ambFilter.frequency.value = 250;
+            ambFilter.Q.value = 1.0;
+
+            const ambGain = audioCtx.createGain();
+            ambGain.gain.value = 0.15; 
+
+            ambientNode.connect(ambFilter);
+            ambFilter.connect(ambGain);
+            ambGain.connect(audioCtx.destination);
+
+            crackleNode.start(0);
+            ambientNode.start(0);
+        }
+
+        function stopAmbientSound() {
+            if (crackleNode) { crackleNode.stop(); crackleNode.disconnect(); }
+            if (ambientNode) { ambientNode.stop(); ambientNode.disconnect(); }
+        }
+
+        function toggleCrackle() {
+            const btn = document.getElementById('crackleBtn');
+            const icon = document.getElementById('crackleIcon');
+            const text = document.getElementById('crackleText');
+            const indicator = document.getElementById('indicatorText');
+
+            if (!isCracklePlaying) {
+                startAmbientSound();
+                isCracklePlaying = true;
+                btn.classList.add('border-nySunset', 'bg-nySunset/15');
+                icon.innerHTML = '<i class="fa-solid fa-headphones-simple text-nySunset animate-pulse"></i>';
+                text.textContent = 'AMBIENT SOUND & LP CRACKLE: ON';
+                text.classList.add('text-nySunset');
+                indicator.classList.add('text-nyBrick', 'animate-pulse');
+                indicator.textContent = '● RECORDING AMBIENT';
+            } else {
+                stopAmbientSound();
+                isCracklePlaying = false;
+                btn.classList.remove('border-nySunset', 'bg-nySunset/15');
+                icon.innerHTML = '<i class="fa-solid fa-headset"></i>';
+                text.textContent = 'AMBIENT SOUND & LP CRACKLE: OFF';
+                text.classList.remove('text-nySunset');
+                indicator.classList.remove('text-nyBrick', 'animate-pulse');
+                indicator.textContent = 'STEREO RECORDER';
+            }
+        }
+
+        // --- 📐 마스터 연도별 카드 스냅샷 렌더러 ---
+        function renderPolaroids() {
+            const container = document.getElementById('polaroidContainer');
+            container.innerHTML = '';
+
+            for (let year = 1990; year <= 1999; year++) {
+                const randomRotate = (year % 3 === 0) ? 'rotate-2' : (year % 3 === 1) ? '-rotate-3' : 'rotate-1';
+
+                const polaroid = document.createElement('div');
+                polaroid.id = `polaroid-${year}`;
+                polaroid.className = `polaroid-card flex-shrink-0 w-36 bg-[#faf8f5] p-3 rounded-sm border border-stone-200 text-stone-800 ${randomRotate} cursor-pointer`;
+                polaroid.onclick = () => selectYear(year);
+
+                polaroid.innerHTML = `
+                    <div class="w-full aspect-square bg-[#1f2a36] relative overflow-hidden flex items-center justify-center rounded-sm">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-nyBrick/40 via-transparent to-nySunset/20 mix-blend-color-burn"></div>
+                        <div class="text-center relative z-10">
+                            <span class="font-cinematic text-stone-400/60 text-[9px] block tracking-widest">RECORD NO.</span>
+                            <h4 class="font-cinematic text-3xl text-cozyCream font-black tracking-tighter">${year}</h4>
+                        </div>
+                    </div>
+                    <div class="pt-4 pb-1 text-center font-handwritten">
+                        <span class="text-stone-400 text-xs block leading-none">Manhattan twilight</span>
+                        <span class="text-stone-700 text-xl font-bold leading-none mt-1 inline-block">Memories of ${year}</span>
+                    </div>
+                `;
+                container.appendChild(polaroid);
+            }
+        }
+
+        function selectYear(year) {
+            currentActiveYear = year;
+            document.querySelectorAll('.polaroid-card').forEach(card => card.classList.remove('polaroid-active'));
+            const activeCard = document.getElementById(`polaroid-${year}`);
+            if (activeCard) activeCard.classList.add('polaroid-active');
+
+            const dashboard = document.getElementById('jukeboxDashboard');
+            const yearDisplay = document.getElementById('selectedYearDisplay');
+            
+            dashboard.classList.remove('hidden');
+            yearDisplay.textContent = year;
+
+            const songList = document.getElementById('songList');
+            songList.innerHTML = '';
+
+            const songs = ARCHIVE_DATABASE[year];
+            songs.forEach((song) => {
+                const item = document.createElement('button');
+                item.className = "w-full text-left py-2.5 px-3 border-b border-stone-300/60 hover:bg-nyBrick/10 transition-all flex items-center justify-between group cursor-pointer";
+                item.onclick = () => playSong(song, year);
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="font-handwritten text-xl text-stone-400 group-hover:text-nyBrick">0${song.rank}.</span>
+                        <div>
+                            <h4 class="font-cinematic text-base text-stone-800 font-bold leading-tight group-hover:text-nyBrick-dark">${song.title}</h4>
+                            <p class="text-[10px] text-stone-500 uppercase tracking-wider mt-0.5">${song.artist}</p>
+                        </div>
+                    </div>
+                    <span class="text-stone-400 group-hover:text-nyBrick text-xs"><i class="fa-solid fa-headphones"></i></span>
+                `;
+                songList.appendChild(item);
+            });
+
+            // 📀 이스터에그 렌더링 구역 체크 및 갱신
+            updateHiddenTrackVisibility(year);
+
+            dashboard.scrollIntoView({ behavior: 'smooth' });
+            playSong(songs[0], year);
+        }
+
+        // 📀 특정 연도에 해금된 히든 트랙이 있는지 확인하고 렌더링
+        function updateHiddenTrackVisibility(year) {
+            const unlockedList = JSON.parse(localStorage.getItem('acoustic_unlocked_years') || '[]');
+            const container = document.getElementById('hiddenTrackContainer');
+            
+            if (unlockedList.includes(year) && EASTER_EGG_DATABASE[year]) {
+                const hiddenTrack = EASTER_EGG_DATABASE[year];
+                container.classList.remove('hidden');
+                container.innerHTML = `
+                    <button onclick="playHiddenTrackDirectly()" class="w-full text-left py-2.5 px-3 border border-dashed border-nySunset rounded-lg bg-nySunset/10 hover:bg-nySunset/20 flex items-center justify-between group transition-all cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <span class="text-nySunset animate-spin" style="animation-duration: 6s;"><i class="fa-solid fa-compact-disc"></i></span>
+                            <div>
+                                <h4 class="font-cinematic text-base text-nyBrick font-bold leading-tight group-hover:text-nyBrick-dark">[📀 HIDDEN TRACK] ${hiddenTrack.title}</h4>
+                                <p class="text-[10px] text-stone-600 uppercase tracking-wider mt-0.5">${hiddenTrack.artist}</p>
+                            </div>
+                        </div>
+                        <span class="text-nySunset text-xs"><i class="fa-solid fa-lock-open"></i></span>
+                    </button>
+                `;
+            } else {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+            }
+        }
+
+        function playHiddenTrackDirectly() {
+            if (!currentActiveYear || !EASTER_EGG_DATABASE[currentActiveYear]) return;
+            const hiddenTrack = EASTER_EGG_DATABASE[currentActiveYear];
+            playSong(hiddenTrack, currentActiveYear);
+        }
+
+        function playSong(song, year) {
+            document.getElementById('playerSongTitle').textContent = song.title;
+            document.getElementById('playerSongArtist').textContent = song.artist;
+            document.getElementById('playerSongStory').textContent = song.story;
+
+            const label = document.getElementById('lpCenterLabel');
+            label.style.backgroundColor = song.color || '#f3ede2';
+
+            triggerAudiometer();
+
+            const originParam = window.location.origin && window.location.origin !== 'null' 
+                ? `&origin=${encodeURIComponent(window.location.origin)}` 
+                : '';
+
+            const videoContainer = document.getElementById('videoContainer');
+            videoContainer.innerHTML = `
+                <div class="relative w-full h-full">
+                    <iframe class="w-full h-full border-0 rounded-xl" 
+                            src="https://www.youtube-nocookie.com/embed/${song.ytId}?autoplay=1&enablejsapi=1${originParam}" 
+                            title="${song.title} - ${song.artist}" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                    </iframe>
+                    <div class="absolute bottom-3 right-3 z-30">
+                        <a href="https://www.youtube.com/watch?v=${song.ytId}" 
+                           target="_blank" 
+                           class="flex items-center gap-1.5 px-3 py-2 bg-nyBrick/90 hover:bg-nyBrick text-[11px] text-cozyCream font-bold rounded-lg shadow-2xl transition-all border border-nySunset/30 hover:scale-105 cursor-pointer">
+                            <span>Open on YouTube</span>
+                            <i class="fa-solid fa-up-right-from-square text-[9px]"></i>
+                        </a>
+                    </div>
+                </div>
+            `;
+
+            let fallbackGuide = document.getElementById('playerFallbackGuide');
+            if (!fallbackGuide) {
+                fallbackGuide = document.createElement('div');
+                fallbackGuide.id = 'playerFallbackGuide';
+                fallbackGuide.className = 'bg-nyBrick/10 border border-nyBrick/20 rounded-xl p-4 text-[12px] text-stone-700 dark:text-stone-300 space-y-1.5 font-light leading-relaxed';
+                videoContainer.parentNode.insertBefore(fallbackGuide, videoContainer.nextSibling);
+            }
+            fallbackGuide.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <span class="text-nySunset mt-0.5"><i class="fa-solid fa-circle-info"></i></span>
+                    <div class="space-y-1">
+                        <p class="font-bold text-stone-700 dark:text-stone-200" data-i18n="fallback-h">로컬 환경(file://)이나 보안 프레임 환경이라 동영상이 차단되나요?</p>
+                        <p class="text-stone-600 dark:text-stone-400" data-i18n="fallback-p">유튜브 자체의 강화된 보안 정책으로 인한 외부 차단 대처입니다. 우측 하단의 노란색 버튼을 눌러 새 창으로 편하게 감상해 보세요.</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('tonearm').classList.add('tonearm-playing');
+            document.getElementById('vinylRecord').classList.remove('vinyl-paused');
+
+            const recSection = document.getElementById('recommendationsSection');
+            const recList = document.getElementById('recommendationList');
+            recList.innerHTML = '';
+
+            const recs = getArtistRecommendations(song.artist, song.title);
+            if (recs && recs.length > 0) {
+                recSection.classList.remove('hidden');
+                recs.forEach(hit => {
+                    const btn = document.createElement('button');
+                    btn.className = "bg-slateIndigo hover:bg-slateIndigo-light border border-white/5 text-cozyCream/90 p-3 rounded flex items-center justify-between text-left transition-colors hover:border-nySunset cursor-pointer";
+                    btn.onclick = () => {
+                        const tempSong = {
+                            title: hit.title,
+                            artist: song.artist,
+                            rank: "추천",
+                            ytId: hit.ytId,
+                            color: song.color,
+                            story: `${song.artist}의 또 다른 메가 히트곡입니다. 전 세계 빌보드 무대를 지배했던 아티스트의 고품격 감수성을 수트케이스 플레이어에 얹어 보세요.`
+                        };
+                        playSong(tempSong, year);
+                    };
+                    btn.innerHTML = `
+                        <span class="truncate pr-2 font-semibold text-cozyCream">${hit.title}</span>
+                        <span class="text-nySunset flex-shrink-0"><i class="fa-solid fa-play text-[9px]"></i></span>
+                    `;
+                    recList.appendChild(btn);
+                });
+            } else {
+                recSection.classList.add('hidden');
+            }
+            applyLanguage();
+        }
+
+        function triggerAudiometer() {
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`gauge${i}`);
+                if (el) {
+                    el.classList.remove('bg-nySunset', 'bg-nyBrick');
+                    if (i === 5) {
+                        el.classList.add(Math.random() > 0.4 ? 'bg-nyBrick' : 'bg-nyBrick/30');
+                    } else {
+                        el.classList.add(Math.random() > 0.3 ? 'bg-nySunset' : 'bg-nySunset/30');
+                    }
+                }
+            }
+            if (!document.getElementById('vinylRecord').classList.contains('vinyl-paused')) {
+                setTimeout(triggerAudiometer, 450);
+            }
+        }
+
+        // --- 🌐 글로벌 테마 및 다국어 스위칭 바인딩 ---
+        function applyLanguage() {
+            const currentLang = localStorage.getItem('lang') || 'ko';
+            document.getElementById('langBtn').textContent = currentLang === 'ko' ? 'EN' : 'KR';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) {
+                    el.innerHTML = TRANSLATIONS[currentLang][key];
+                }
+            });
+        }
+
+        function toggleLang() {
+            const currentLang = localStorage.getItem('lang') || 'ko';
+            localStorage.setItem('lang', currentLang === 'ko' ? 'en' : 'ko');
+            applyLanguage();
+        }
+
+        function applyTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (isDark) {
+                html.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun text-nySunset";
+            } else {
+                html.classList.remove('dark');
+                themeIcon.className = "fa-solid fa-moon text-nySunset";
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            applyTheme();
+        }
+
+        // 마우스 커서 위치 및 링 설정
+        function setupCursor() {
+            const dot = document.getElementById('cursorDot');
+            const ring = document.getElementById('cursorRing');
+
+            if (!dot || !ring) return;
+
+            document.addEventListener('mousemove', (e) => {
+                dot.style.left = `${e.clientX}px`;
+                dot.style.top = `${e.clientY}px`;
+                setTimeout(() => {
+                    ring.style.left = `${e.clientX}px`;
+                    ring.style.top = `${e.clientY}px`;
+                }, 40);
+            });
+
+            document.querySelectorAll('a, button, select, input, textarea, .cursor-pointer').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    ring.style.width = '36px';
+                    ring.style.height = '36px';
+                    ring.style.borderColor = '#993a2b';
+                });
+                el.addEventListener('mouseleave', () => {
+                    ring.style.width = '24px';
+                    ring.style.height = '24px';
+                    ring.style.borderColor = 'rgba(220, 170, 84, 0.5)';
+                });
+            });
+        }
+
+        // 스크롤 바
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollProgressBar').style.width = `${scrolled}%`;
+        });
+
+        // 📀 숨겨진 이스터에그 모달창 및 연도별 10개 해금 알고리즘
+        function triggerEasterEgg() {
+            if (!currentActiveYear) {
+                const modal = document.createElement('div');
+                modal.className = "fixed inset-0 z-[10001] bg-black/80 flex items-center justify-center p-6 backdrop-blur-sm";
+                modal.innerHTML = `
+                    <div class="bg-cozyCream text-stone-800 p-8 rounded-xl max-w-sm w-full text-center border-t-8 border-nySunset space-y-4 shadow-2xl relative">
+                        <span class="text-5xl animate-bounce inline-block">📀</span>
+                        <h4 class="font-cinematic text-2xl font-bold text-nyBrick">Tribute To 90's Legend</h4>
+                        <p class="text-xs text-stone-700 leading-relaxed font-light">
+                            먼저 원하는 연도의 폴라로이드 사진을 한 장 클릭해 주크박스를 활성화해 주세요! <br>해당 연도의 숨겨진 바이닐이 발견됩니다.
+                        </p>
+                        <div class="pt-4">
+                            <button onclick="closeModal(this)" class="w-full py-2 bg-nyBrick hover:bg-nyBrick-dark text-cozyCream text-xs font-semibold rounded-lg shadow cursor-pointer">확인</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                return;
+            }
+
+            const currentEgg = EASTER_EGG_DATABASE[currentActiveYear];
+            if (!currentEgg) return;
+
+            // 로컬 스토리지 해금 갱신
+            let unlockedYears = JSON.parse(localStorage.getItem('acoustic_unlocked_years') || '[]');
+            if (!unlockedYears.includes(currentActiveYear)) {
+                unlockedYears.push(currentActiveYear);
+                localStorage.setItem('acoustic_unlocked_years', JSON.stringify(unlockedYears));
+            }
+
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 z-[10001] bg-black/80 flex items-center justify-center p-6 backdrop-blur-sm";
+            modal.innerHTML = `
+                <div class="bg-cozyCream text-stone-800 p-8 rounded-xl max-w-sm w-full text-center border-t-8 border-nySunset space-y-4 shadow-2xl relative">
+                    <span class="text-5xl animate-pulse inline-block">📀</span>
+                    <h4 class="font-cinematic text-2xl font-bold text-nyBrick">${currentActiveYear} Secret Vinyl Found!</h4>
+                    <p class="text-xs text-stone-700 leading-relaxed font-light">
+                        축하합니다! 찬영의 아지트 뒤안길에서 ${currentActiveYear}년도 전설의 히든 명반 <strong class="text-nyBrick font-bold">"${currentEgg.title}"</strong> 바이닐을 디깅해 해금하셨습니다.
+                    </p>
+                    <div class="bg-stone-200/50 p-3 rounded text-left text-[11px] leading-relaxed text-stone-600 font-sans">
+                        <strong>${currentEgg.artist}</strong> - ${currentEgg.title}
+                    </div>
+                    <div class="pt-4 flex gap-2">
+                        <button onclick="closeModalAndApply(this, ${currentActiveYear})" class="flex-1 py-2 bg-nyBrick hover:bg-nyBrick-dark text-cozyCream text-xs font-semibold rounded-lg shadow cursor-pointer">즉시 청음하기</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function closeModal(btn) {
+            btn.closest('.fixed').remove();
+        }
+
+        function closeModalAndApply(btn, year) {
+            btn.closest('.fixed').remove();
+            updateHiddenTrackVisibility(year);
+            playHiddenTrackDirectly();
+        }
+
+        window.onload = function() {
+            renderPolaroids();
+            applyTheme();
+            applyLanguage();
+            setupCursor();
+            
+            // URL 이스터에그 파라미터 체크 작동
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('track') === 'hidden') {
+                setTimeout(() => {
+                    selectYear(1996);
+                    currentActiveYear = 1996;
+                    triggerEasterEgg();
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
