@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acoustic Guestbook</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Playfair Display, Caveat, Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght=500;700&family=Playfair+Display:ital,wght=0,600;0,800;1,400&family=Noto+Sans+KR:wght=300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        nyBrick: {
+                            light: '#b85a4b',
+                            DEFAULT: '#993a2b',
+                            dark: '#73261a'
+                        },
+                        nySunset: {
+                            light: '#eed09b',
+                            DEFAULT: '#dcaa54',
+                            dark: '#b5832a'
+                        },
+                        slateIndigo: {
+                            light: '#424f5e',
+                            DEFAULT: '#2b3543',
+                            dark: '#1a222c'
+                        },
+                        cozyCream: {
+                            light: '#faf8f5',
+                            DEFAULT: '#f3ede2',
+                            dark: '#e3d6be'
+                        }
+                    },
+                    fontFamily: {
+                        cinematic: ['"Playfair Display"', 'serif'],
+                        handwritten: ['"Caveat"', 'cursive'],
+                        sans: ['"Noto Sans KR"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html.dark body {
+            background-color: #1a222c;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(220, 170, 84, 0.12) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(153, 58, 43, 0.10) 0%, transparent 50%),
+                linear-gradient(to bottom, #1a222c, #11161d);
+            background-size: 100% 100%;
+            color: #d6d3d1;
+        }
+        html:not(.dark) body {
+            background-color: #faf8f5;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(153, 58, 43, 0.05) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(220, 170, 84, 0.08) 0%, transparent 50%),
+                linear-gradient(to bottom, #faf8f5, #f3ede2);
+            background-size: 100% 100%;
+            color: #2b3543;
+        }
+
+        .film-grain::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        @media (min-width: 768px) {
+            body { cursor: none; }
+            a, button, select, input, textarea, .cursor-pointer { cursor: none; }
+        }
+        .custom-cursor {
+            width: 8px;
+            height: 8px;
+            background-color: #dcaa54;
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease-out;
+        }
+        .custom-cursor-ring {
+            width: 24px;
+            height: 24px;
+            border: 1px solid rgba(220, 170, 84, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out, width 0.2s, height 0.2s;
+        }
+
+        /* 손글씨 메모지 포스트잇 연출 */
+        .sticky-note {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .sticky-note:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.15);
+            z-index: 20;
+        }
+
+        .torn-paper {
+            position: relative;
+            background: #f3ede2;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .torn-paper::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: -8px;
+            height: 8px;
+            background-image: radial-gradient(circle, transparent, transparent 50%, #f3ede2 50%, #f3ede2);
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen pb-24 film-grain transition-colors duration-500">
+
+    <!-- 스크롤 바 및 마우스 커서 -->
+    <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-nyBrick z-[9999] transition-all duration-75" style="width: 0%"></div>
+    <div id="cursorDot" class="custom-cursor hidden md:block"></div>
+    <div id="cursorRing" class="custom-cursor-ring hidden md:block"></div>
+
+    <!-- 1. 공통 네비게이션 바 -->
+    <nav class="sticky top-0 z-50 backdrop-blur-md bg-slateIndigo-dark/10 border-b border-white/5 transition-all">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="font-cinematic text-lg sm:text-xl font-extrabold italic text-nySunset tracking-tight hover:text-nyBrick transition-colors">
+                CHAN-YOUNG'S <span class="font-sans text-xs not-italic tracking-widest font-light ml-2 opacity-80">// DIGGING ROOM</span>
+            </a>
+            
+            <div class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium tracking-wide">
+                <a href="index.html" class="py-2 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-colors">
+                    Home
+                </a>
+                <a href="archive.html" class="py-2 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-colors" data-i18n="nav-archive">
+                    Billboard Archive
+                </a>
+                <a href="guestbook.html" class="relative py-2 text-nySunset font-bold transition-colors" data-i18n="nav-guestbook">
+                    Guestbook
+                    <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-nySunset rounded-full"></span>
+                </a>
+
+                <div class="flex items-center gap-2 border-l border-white/10 pl-4">
+                    <button onclick="toggleTheme()" class="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-nySunset transition-all" title="Theme Toggle">
+                        <i id="themeIcon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button onclick="toggleLang()" class="text-[10px] font-bold px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-all" id="langBtn">
+                        EN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Block -->
+    <header class="max-w-4xl mx-auto px-6 pt-12 pb-8 text-center space-y-4">
+        <span class="font-handwritten text-2xl text-nySunset tracking-wider" data-i18n="header-sub">"Leave your own piece of memory"</span>
+        <h1 class="font-cinematic text-4xl sm:text-5xl font-extrabold text-nyBrick tracking-tight italic" data-i18n="header-title">
+            ACOUSTIC GUESTBOOK
+        </h1>
+        <p class="text-sm text-stone-800 dark:text-stone-300 font-light max-w-lg mx-auto" data-i18n="header-desc">
+            90년대 골목길 이어폰을 나눠 들으며 느꼈던 따스한 감성을 포스트잇 낙서 노트로 적어 주세요. 찬영의 기록실에 온전히 영구 보존됩니다.
+        </p>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        
+        <!-- 좌측: 방명록 작성용 종이 데크 (5 cols) -->
+        <section class="lg:col-span-5 torn-paper p-6 sm:p-8 rounded-sm text-stone-800 space-y-5 relative border-t-8 border-nyBrick">
+            <div class="absolute -top-7 left-8 flex gap-2">
+                <div class="w-2.5 h-10 bg-slateIndigo/30 rounded-t-lg shadow"></div>
+                <div class="w-2.5 h-10 bg-slateIndigo/30 rounded-t-lg shadow"></div>
+            </div>
+
+            <div class="border-b border-stone-400/30 pb-4 pt-2">
+                <h3 class="font-cinematic text-2xl text-nyBrick font-bold" data-i18n="write-title">
+                    Write a Note
+                </h3>
+            </div>
+
+            <form id="guestbookForm" onsubmit="saveNote(event)" class="space-y-4 text-xs font-medium">
+                <div class="space-y-1.5">
+                    <label class="text-stone-600 uppercase tracking-widest block" data-i18n="label-name">Your Name</label>
+                    <input id="noteName" type="text" required placeholder="디깅 동료의 이름을 알려주세요" 
+                           class="w-full bg-white/60 border border-stone-300 p-3 rounded-lg text-stone-800 placeholder-stone-400 focus:outline-none focus:border-nyBrick text-xs">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-stone-600 uppercase tracking-widest block" data-i18n="label-year">Favorite 90's Year</label>
+                    <select id="noteYear" class="w-full bg-white/60 border border-stone-300 p-3 rounded-lg text-stone-800 focus:outline-none focus:border-nyBrick text-xs">
+                        <option value="1990">1990</option>
+                        <option value="1991">1991</option>
+                        <option value="1992">1992</option>
+                        <option value="1993">1993</option>
+                        <option value="1994">1994</option>
+                        <option value="1995" selected>1995</option>
+                        <option value="1996">1996</option>
+                        <option value="1997">1997</option>
+                        <option value="1998">1998</option>
+                        <option value="1999">1999</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-stone-600 uppercase tracking-widest block" data-i18n="label-msg">Your Message</label>
+                    <textarea id="noteText" rows="4" required placeholder="그 시절 추억 이야기나 방명록 남기기..." 
+                              class="w-full bg-white/60 border border-stone-300 p-3 rounded-lg text-stone-800 placeholder-stone-400 focus:outline-none focus:border-nyBrick text-xs leading-relaxed"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-nyBrick hover:bg-nyBrick-dark text-cozyCream rounded-lg font-bold uppercase tracking-wider shadow-lg transition-all hover:scale-102 active:scale-98 cursor-pointer">
+                    <i class="fa-solid fa-map-pin mr-1.5 animate-bounce"></i> <span data-i18n="btn-submit">포스트잇 부착하기</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- 우측: 아날로그 포스트잇 메모판 (7 cols) -->
+        <section class="lg:col-span-7 space-y-4">
+            <div class="flex justify-between items-baseline border-b border-white/10 pb-2 mb-4">
+                <span class="text-xs text-stone-600 dark:text-stone-400 uppercase tracking-widest font-semibold" data-i18n="shared-title"><i class="fa-solid fa-clipboard mr-1.5"></i> Shared Memories Note</span>
+                <button onclick="clearAllNotes()" class="text-[10px] text-nyBrick-light hover:text-nyBrick underline tracking-wider font-bold cursor-pointer" data-i18n="btn-clear">메모판 전체 비우기</button>
+            </div>
+
+            <!-- 스티커 메모들이 자유롭게 배치될 그리드 홀더 -->
+            <div id="boardContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- JS 로드 영역 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-6 mt-20 pt-8 border-t border-slateIndigo-light/20 flex flex-col sm:flex-row justify-between items-center gap-6 text-xs text-stone-500 font-light relative z-10">
+        <p>© 1990-1999 THE SPLITTER. PRODUCED FOR THE LOVERS OF ACOUSTIC MEMORIES.</p>
+        <div class="flex gap-4 items-center">
+            <span class="hover:text-nySunset transition-colors">VANILLA JS PROJECT</span>
+            <span>•</span>
+            <button onclick="triggerEasterEgg()" class="hover:text-nySunset transition-colors flex items-center gap-1.5 focus:outline-none" title="Find Hidden Record">
+                <span class="animate-spin" style="animation-duration: 8s;"><i class="fa-solid fa-compact-disc text-nySunset"></i></span>
+                <span class="font-medium text-[10px]">Easter Egg</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Script Logic -->
+    <script>
+        // --- 🌐 글로벌 번역 리소스 ---
+        const TRANSLATIONS = {
+            ko: {
+                "nav-archive": "Billboard Archive",
+                "nav-guestbook": "Guestbook",
+                "header-sub": "\"그 시절 따스한 추억 조각을 흘려놓아 보세요.\"",
+                "header-title": "ACOUSTIC GUESTBOOK",
+                "header-desc": "90년대 골목길 이어폰을 나눠 들으며 느꼈던 따스한 감성을 포스트잇 낙서 노트로 적어 주세요. 찬영의 기록실에 온전히 영구 보존됩니다.",
+                "write-title": "Write a Note",
+                "label-name": "Your Name",
+                "label-year": "Favorite 90's Year",
+                "label-msg": "Your Message",
+                "btn-submit": "포스트잇 부착하기",
+                "shared-title": "<i class='fa-solid fa-clipboard mr-1.5'></i> Shared Memories Note",
+                "btn-clear": "메모판 전체 비우기"
+            },
+            en: {
+                "nav-archive": "Jukebox Archive",
+                "nav-guestbook": "Guestbook Board",
+                "header-sub": "\"Leave your own warm piece of memory.\"",
+                "header-title": "ACOUSTIC GUESTBOOK",
+                "header-desc": "Drop a scribble on a retro sticky note, just like sharing headphones in a quiet street. Your precious memories will be preserved here forever.",
+                "write-title": "Write a Note",
+                "label-name": "Your Name",
+                "label-year": "Favorite 90's Year",
+                "label-msg": "Your Message",
+                "btn-submit": "Pin Sticky Note",
+                "shared-title": "<i class='fa-solid fa-clipboard mr-1.5'></i> Shared Memories Note",
+                "btn-clear": "Clear All Notes"
+            }
+        };
+
+        function loadNotes() {
+            const container = document.getElementById('boardContainer');
+            container.innerHTML = '';
+            
+            const rawNotes = localStorage.getItem('acoustic_guestbook_notes');
+            const notes = rawNotes ? JSON.parse(rawNotes) : [];
+
+            if (notes.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full border border-dashed border-stone-300 dark:border-white/10 p-12 text-center text-stone-500 rounded-xl space-y-2">
+                        <p class="text-2xl">📝</p>
+                        <p class="text-xs uppercase tracking-wider">아직 등록된 흔적이 없습니다</p>
+                        <p class="text-[10px] text-stone-600">첫 번째 이야기를 자유롭게 부착해 주세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            notes.slice().reverse().forEach((note, index) => {
+                const deg = (index % 3 === 0) ? '-rotate-2' : (index % 3 === 1) ? 'rotate-1' : 'rotate-3';
+                const bgColors = ['bg-yellow-100/90', 'bg-emerald-100/90', 'bg-blue-100/90', 'bg-rose-100/90', 'bg-orange-100/90'];
+                const bgColor = bgColors[index % bgColors.length];
+
+                const noteCard = document.createElement('div');
+                noteCard.className = `sticky-note ${bgColor} text-stone-800 p-5 rounded-md shadow-lg transform ${deg} space-y-3 relative overflow-hidden`;
+                
+                noteCard.innerHTML = `
+                    <div class="absolute top-2 right-3 text-[10px] text-stone-400 animate-pulse">
+                        <i class="fa-solid fa-thumbtack"></i>
+                    </div>
+                    
+                    <div class="border-b border-stone-800/10 pb-2">
+                        <span class="font-handwritten text-xl text-nyBrick font-bold block">${note.name}</span>
+                        <span class="text-[9px] text-stone-500 tracking-wider block uppercase">MEMORIES OF ${note.year}</span>
+                    </div>
+
+                    <p class="text-xs leading-relaxed font-light text-stone-700 font-sans min-h-[50px] whitespace-pre-wrap">${note.text}</p>
+                    
+                    <div class="text-[8px] text-stone-400 text-right uppercase tracking-widest font-mono">
+                        ${note.date}
+                    </div>
+                `;
+                container.appendChild(noteCard);
+            });
+        }
+
+        function saveNote(event) {
+            event.preventDefault();
+
+            const nameInput = document.getElementById('noteName');
+            const yearInput = document.getElementById('noteYear');
+            const textInput = document.getElementById('noteText');
+
+            const newNote = {
+                name: nameInput.value.trim(),
+                year: yearInput.value,
+                text: textInput.value.trim(),
+                date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })
+            };
+
+            const rawNotes = localStorage.getItem('acoustic_guestbook_notes');
+            const notes = rawNotes ? JSON.parse(rawNotes) : [];
+            notes.push(newNote);
+
+            localStorage.setItem('acoustic_guestbook_notes', JSON.stringify(notes));
+
+            nameInput.value = '';
+            textInput.value = '';
+
+            loadNotes();
+        }
+
+        function clearAllNotes() {
+            if (confirm("정말로 메모판의 모든 포스트잇 흔적을 폐기하시겠습니까?")) {
+                localStorage.removeItem('acoustic_guestbook_notes');
+                loadNotes();
+            }
+        }
+
+        // --- 🌐 글로벌 테마 및 다국어 스위칭 바인딩 ---
+        function applyLanguage() {
+            const currentLang = localStorage.getItem('lang') || 'ko';
+            document.getElementById('langBtn').textContent = currentLang === 'ko' ? 'EN' : 'KR';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) {
+                    el.innerHTML = TRANSLATIONS[currentLang][key];
+                }
+            });
+        }
+
+        function toggleLang() {
+            const currentLang = localStorage.getItem('lang') || 'ko';
+            localStorage.setItem('lang', currentLang === 'ko' ? 'en' : 'ko');
+            applyLanguage();
+        }
+
+        function applyTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (isDark) {
+                html.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun text-nySunset";
+            } else {
+                html.classList.remove('dark');
+                themeIcon.className = "fa-solid fa-moon text-nySunset";
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            applyTheme();
+        }
+
+        // 커스텀 마우스 커서 위치 동기화
+        function setupCursor() {
+            const dot = document.getElementById('cursorDot');
+            const ring = document.getElementById('cursorRing');
+
+            if (!dot || !ring) return;
+
+            document.addEventListener('mousemove', (e) => {
+                dot.style.left = `${e.clientX}px`;
+                dot.style.top = `${e.clientY}px`;
+                setTimeout(() => {
+                    ring.style.left = `${e.clientX}px`;
+                    ring.style.top = `${e.clientY}px`;
+                }, 40);
+            });
+
+            document.querySelectorAll('a, button, select, input, textarea, .cursor-pointer').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    ring.style.width = '36px';
+                    ring.style.height = '36px';
+                    ring.style.borderColor = '#993a2b';
+                });
+                el.addEventListener('mouseleave', () => {
+                    ring.style.width = '24px';
+                    ring.style.height = '24px';
+                    ring.style.borderColor = 'rgba(220, 170, 84, 0.5)';
+                });
+            });
+        }
+
+        // 스크롤바 바인딩
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollProgressBar').style.width = `${scrolled}%`;
+        });
+
+        // 📀 숨겨진 이스터에그 모달창
+        function triggerEasterEgg() {
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 z-[10001] bg-black/80 flex items-center justify-center p-6 backdrop-blur-sm";
+            modal.innerHTML = `
+                <div class="bg-cozyCream text-stone-800 p-8 rounded-xl max-w-sm w-full text-center border-t-8 border-nySunset space-y-4 shadow-2xl relative">
+                    <span class="text-5xl animate-bounce inline-block">📀</span>
+                    <h4 class="font-cinematic text-2xl font-bold text-nyBrick">Tribute To 90's Legend</h4>
+                    <p class="text-xs text-stone-700 leading-relaxed font-light">
+                        축하합니다! 찬영의 아지트 뒤안길에서 비밀의 골든 바이닐을 발견하셨습니다. <br>
+                        <strong class="text-nyBrick font-bold">감상실(Billboard Archive) 페이지</strong>로 이동해 원하는 연도의 폴라로이드를 선택하고 이스터에그를 다시 클릭해 보세요! <br>해당 연도의 히든 트랙이 해금됩니다.
+                    </p>
+                    <div class="pt-4 flex gap-2">
+                        <button onclick="closeModal(this)" class="flex-1 py-2 bg-stone-300 text-stone-700 text-xs font-semibold rounded-lg hover:bg-stone-400">창 닫기</button>
+                        <a href="archive.html" class="flex-1 py-2 bg-nyBrick hover:bg-nyBrick-dark text-cozyCream text-xs font-semibold rounded-lg shadow block">감상실로 가기</a>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function closeModal(btn) {
+            btn.closest('.fixed').remove();
+        }
+
+        window.onload = function() {
+            loadNotes();
+            applyTheme();
+            applyLanguage();
+            setupCursor();
+        }
+    </script>
+</body>
+</html>
