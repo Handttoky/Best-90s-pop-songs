@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chan-young's Digging Room</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Playfair Display, Caveat, Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght=500;700&family=Playfair+Display:ital,wght=0,600;0,800;1,400&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        nyBrick: {
+                            light: '#b85a4b',
+                            DEFAULT: '#993a2b', // 비긴어게인 특유의 톤다운된 뉴욕 벽돌색
+                            dark: '#73261a'
+                        },
+                        nySunset: {
+                            light: '#eed09b',
+                            DEFAULT: '#dcaa54', // 해질녘의 황금빛 노란색
+                            dark: '#b5832a'
+                        },
+                        slateIndigo: {
+                            light: '#424f5e',
+                            DEFAULT: '#2b3543', // 맨해튼의 저녁 하늘을 연상시키는 네이비 블루
+                            dark: '#1a222c'
+                        },
+                        cozyCream: {
+                            light: '#faf8f5',
+                            DEFAULT: '#f3ede2', // 햇볕에 바랜 감성 종이 텍스처
+                            dark: '#e3d6be'
+                        }
+                    },
+                    fontFamily: {
+                        cinematic: ['"Playfair Display"', 'serif'],
+                        handwritten: ['"Caveat"', 'cursive'],
+                        sans: ['"Noto Sans KR"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* 1. 다크/라이트모드 하이브리드 백그라운드 그라데이션 */
+        html.dark body {
+            background-color: #1a222c;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(220, 170, 84, 0.12) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(153, 58, 43, 0.1) 0%, transparent 50%),
+                linear-gradient(to bottom, #1a222c, #11161d);
+            background-size: 100% 100%;
+            color: #d6d3d1;
+        }
+        html:not(.dark) body {
+            background-color: #faf8f5;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(153, 58, 43, 0.05) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(220, 170, 84, 0.08) 0%, transparent 50%),
+                linear-gradient(to bottom, #faf8f5, #f3ede2);
+            background-size: 100% 100%;
+            color: #2b3543;
+        }
+
+        /* 2. 미세한 필름 입자(Film Grain) 레이어 */
+        .film-grain::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* 3. 커스텀 마우스 커서 스타일 (PC 화면 전용) */
+        @media (min-width: 768px) {
+            body { cursor: none; }
+            a, button, select, input, textarea, .cursor-pointer { cursor: none; }
+        }
+        .custom-cursor {
+            width: 8px;
+            height: 8px;
+            background-color: #dcaa54;
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease-out;
+        }
+        .custom-cursor-ring {
+            width: 24px;
+            height: 24px;
+            border: 1px solid rgba(220, 170, 84, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out, width 0.2s, height 0.2s;
+        }
+
+        /* 4. 은은하게 떠도는 먼지/빛 파티클 애니메이션 */
+        @keyframes floatParticle {
+            0% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.3; }
+            100% { transform: translateY(-120px) translateX(20px) rotate(360deg); opacity: 0; }
+        }
+        .particle {
+            position: absolute;
+            background: rgba(220, 170, 84, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticle 8s infinite ease-in-out;
+        }
+
+        .torn-paper {
+            position: relative;
+            background: #f3ede2;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .torn-paper::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: -8px;
+            height: 8px;
+            background-image: radial-gradient(circle, transparent, transparent 50%, #f3ede2 50%, #f3ede2);
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen pb-24 film-grain relative overflow-x-hidden transition-colors duration-500">
+
+    <!-- ⏳ 스크롤 진행률 상단 바 (테이프 필름 색감) -->
+    <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-nyBrick z-[9999] transition-all duration-75" style="width: 0%"></div>
+
+    <!-- 🖱️ 커스텀 마우스 커서 (데스크탑 전용) -->
+    <div id="cursorDot" class="custom-cursor hidden md:block"></div>
+    <div id="cursorRing" class="custom-cursor-ring hidden md:block"></div>
+
+    <!-- 은은한 파티클 배경 컨테이너 -->
+    <div id="particleContainer" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- 1. 공통 네비게이션 바 (Glassmorphism Navbar) -->
+    <nav class="sticky top-0 z-50 backdrop-blur-md bg-slateIndigo-dark/10 border-b border-white/5 transition-all">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="font-cinematic text-lg sm:text-xl font-extrabold italic text-nySunset tracking-tight hover:text-nyBrick transition-colors">
+                CHAN-YOUNG'S <span class="font-sans text-xs not-italic tracking-widest font-light ml-2 opacity-80">// DIGGING ROOM</span>
+            </a>
+            
+            <div class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium tracking-wide">
+                <a href="index.html" class="relative py-2 text-nySunset font-bold transition-colors">
+                    Home
+                    <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-nySunset rounded-full"></span>
+                </a>
+                <a href="archive.html" class="py-2 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-colors" data-i18n="nav-archive">
+                    Billboard Archive
+                </a>
+                <a href="guestbook.html" class="py-2 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-colors" data-i18n="nav-guestbook">
+                    Guestbook
+                </a>
+
+                <!-- 🌓 테마 및 🌐 다국어 컨트롤 헤더 -->
+                <div class="flex items-center gap-2 border-l border-white/10 pl-4">
+                    <button onclick="toggleTheme()" class="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-nySunset transition-all" title="Theme Toggle">
+                        <i id="themeIcon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button onclick="toggleLang()" class="text-[10px] font-bold px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-stone-600 dark:text-stone-400 hover:text-nySunset transition-all" id="langBtn">
+                        EN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. Hero Section -->
+    <header class="max-w-5xl mx-auto px-6 pt-16 pb-12 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- 좌측: 소개 및 에세이 -->
+        <div class="lg:col-span-7 space-y-6">
+            <span class="font-handwritten text-3xl text-nySunset tracking-wider block" data-i18n="hero-sub">"Sinking into the analog sound"</span>
+            <h1 class="font-cinematic text-5xl sm:text-6xl font-extrabold text-nyBrick tracking-tight italic" data-i18n="hero-title">
+                LOST IN THE <span class="text-nySunset">MELODY</span>
+            </h1>
+            <p class="text-xs tracking-widest text-nySunset/80 uppercase font-semibold" data-i18n="hero-desc">
+                // 일상의 속도를 늦추는 차분한 음악 아지트 //
+            </p>
+            <!-- 💡 밝은모드 가독성 대폭 보완: text-stone-800 dark:text-stone-300 적용 -->
+            <p class="text-sm text-stone-800 dark:text-stone-300 leading-relaxed font-light" data-i18n="hero-essay">
+                안녕하세요. 90년대 서양 대중음악 특유의 따뜻하고 정제된 아날로그 사운드를 좋아하는 박찬영입니다. 바쁘게 흘러가는 스트리밍 서비스와 어지러운 AI 추천에서 한 걸음 벗어나, 한 장의 음반을 처음부터 끝까지 온전히 재생하며 그 시절의 밀도 높은 멜로디를 수집하는 일을 즐깁니다. 이곳은 그렇게 발견해 낸 음악적 조각들을 담아두는 기록실입니다.
+            </p>
+            <div class="pt-2">
+                <a href="archive.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-nyBrick hover:bg-nyBrick-dark text-cozyCream font-semibold text-xs tracking-wider transition-all hover:scale-105 active:scale-95 shadow-lg shadow-nyBrick/30">
+                    <i class="fa-solid fa-compact-disc animate-spin-slow"></i> <span data-i18n="hero-btn">감상실 입장하기</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 우측: 수트케이스 및 비주얼 테크 공간 -->
+        <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-full max-w-sm aspect-[4/5] bg-slateIndigo-dark/40 dark:bg-black/20 border border-slateIndigo/10 dark:border-white/10 rounded-2xl p-6 backdrop-blur-sm shadow-2xl flex flex-col justify-between">
+                <div class="flex justify-between items-center border-b border-slateIndigo/10 dark:border-white/10 pb-4">
+                    <span class="text-xs font-mono text-nySunset">CHAN-YOUNG'S ROOM</span>
+                    <div class="flex items-center gap-1.5 h-3 bg-black/40 px-2 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-nySunset animate-pulse"></span>
+                        <span class="text-[8px] text-stone-400 uppercase tracking-widest">RECORDING</span>
+                    </div>
+                </div>
+
+                <div class="flex-grow flex flex-col justify-center items-center py-6 text-center space-y-4">
+                    <div class="w-24 h-24 rounded-full border-4 border-dashed border-nySunset/30 flex items-center justify-center animate-spin" style="animation-duration: 20s;">
+                        <div class="w-16 h-16 rounded-full border-2 border-double border-nyBrick/40 flex items-center justify-center">
+                            <i class="fa-solid fa-headphones text-2xl text-nySunset/80"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="font-handwritten text-2xl text-nySunset" data-i18n="visual-phrase">"Music speaks where words fail."</p>
+                        <p class="text-[10px] text-stone-500 dark:text-stone-400 uppercase tracking-widest mt-1">RECORD COLLECTOR & ARCHIVER</p>
+                    </div>
+                </div>
+
+                <div class="bg-nyBrick/10 border border-nyBrick/20 rounded-lg p-3 text-center">
+                    <span class="text-xs text-nyBrick dark:text-nySunset-light font-medium"><i class="fa-solid fa-pen-nib mr-1.5"></i> <span data-i18n="visual-note">이 공간은 가을의 끝자락을 닮아있습니다.</span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 3. Intro / Essay Section -->
+    <main class="max-w-4xl mx-auto px-6 space-y-16 relative z-10">
+        <section class="torn-paper p-8 sm:p-12 text-stone-800 rounded-sm">
+            <div class="flex justify-between items-baseline border-b border-stone-400/30 pb-4 mb-6">
+                <h2 class="font-cinematic text-2xl sm:text-3xl text-nyBrick font-black">
+                    My Digging Story <span class="font-handwritten text-3xl text-nySunset-dark ml-2">Liner Notes</span>
+                </h2>
+                <span class="font-handwritten text-xl text-stone-500">Vol. 01</span>
+            </div>
+
+            <!-- 💡 밝은모드 가독성 대폭 보완: text-stone-800 적용 -->
+            <div class="space-y-6 font-sans text-stone-800 leading-relaxed text-sm sm:text-base font-light" id="essayContent" data-i18n="essay-content">
+                <p>
+                    오래된 책방에서 우연히 꺼내든 먼지 쌓인 시집처럼, 90년대 서양 음악들은 특유의 단단하고 투박한 고유의 무드를 지니고 있습니다. 영화 <span class="font-semibold italic">비긴 어게인</span>에서 두 주인공이 뉴욕 시내 한복판을 걸으며 분배기로 수수하게 흘러나오는 사운드를 교감하던 순간처럼, 좋은 음악은 우리를 다른 차원의 시간으로 데려가곤 합니다.
+                </p>
+                <p>
+                    휘트니 휴스턴, 보이즈 투 멘, 그리고 머라이어 캐리로 대표되는 그 시대의 명곡들은 지금의 정교한 컴퓨터 사운드가 넘볼 수 없는 특유의 단단한 보컬 밸런스와 어쿠스틱 드럼 리프가 들어있습니다. 이 공간에 그 시절의 가장 눈부셨던 빌보드 명곡들과 그 노래에 얽힌 일화들을 묶어두었습니다. 저와 같은 평온한 감성을 좋아하는 분들께 따뜻한 쉼터가 되길 바랍니다.
+                </p>
+                <p class="font-handwritten text-2xl text-nyBrick-dark text-right pt-4">
+                    - 찬영 기록
+                </p>
+            </div>
+        </section>
+
+        <!-- 4. [image_efee37.png 대체] - 잔잔한 취미 선호도 및 깊이 있는 무드보드 구조 -->
+        <section class="bg-slateIndigo-dark/60 rounded-xl p-8 border border-white/5 space-y-6">
+            <h3 class="font-cinematic text-xl text-cozyCream tracking-wider flex items-center gap-3 italic">
+                <span class="text-nySunset"><i class="fa-solid fa-compact-disc"></i></span> <span data-i18n="board-title">MY FAVORITE VINTAGE MOODS</span>
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-stone-300">
+                <div class="space-y-2 border-l-2 border-nyBrick pl-4 py-1">
+                    <h4 class="font-semibold text-cozyCream text-sm" data-i18n="board-h1">Tone & Texture</h4>
+                    <p class="font-light leading-relaxed text-stone-300" data-i18n="board-p1">디지털의 지나친 선명함보다는 카세트테이프 특유의 아늑한 화이트 노이즈, 그리고 스피커 밑바닥에서 은은하게 깔려 나오는 정갈한 드럼 베이스 라인을 사랑합니다.</p>
+                </div>
+                <div class="space-y-2 border-l-2 border-nySunset pl-4 py-1">
+                    <h4 class="font-semibold text-cozyCream text-sm" data-i18n="board-h2">Favorite Spaces</h4>
+                    <p class="font-light leading-relaxed text-stone-300" data-i18n="board-p2">골목길의 한적한 바이닐 바, 일요일 아침 조용한 창문 옆 소파, 그리고 따뜻한 주황색 스탠드 불빛이 떨어지는 단출한 책상 위를 좋아합니다.</p>
+                </div>
+                <div class="space-y-2 border-l-2 border-stone-500 pl-4 py-1">
+                    <h4 class="font-semibold text-cozyCream text-sm" data-i18n="board-h3">Digging Habit</h4>
+                    <p class="font-light leading-relaxed text-stone-300" data-i18n="board-p3">스쳐 듣던 라디오 리프를 한 구절 받아 적고, 오래된 빌보드 백카탈로그를 역순으로 뒤적이며 숨겨진 명곡을 한 칸씩 아카이빙할 때 가장 큰 보람을 느낍니다.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-6 mt-20 pt-8 border-t border-slateIndigo-light/20 flex flex-col sm:flex-row justify-between items-center gap-6 text-xs text-stone-500 font-light relative z-10">
+        <p>© 1990-1999 CHAN-YOUNG'S MUSIC ARCHIVE. DIGGED & CODED FOR LOVERS OF ACOUSTIC MEMORIES.</p>
+        <div class="flex gap-4 items-center">
+            <span class="hover:text-nySunset transition-colors">VANILLA JS PROJECT</span>
+            <span>•</span>
+            <!-- 📀 숨겨진 골든 레코드 이스터에그 -->
+            <button onclick="triggerEasterEgg()" class="hover:text-nySunset transition-colors flex items-center gap-1.5 focus:outline-none" title="Find Hidden Record">
+                <span class="animate-spin" style="animation-duration: 8s;"><i class="fa-solid fa-compact-disc text-nySunset"></i></span>
+                <span class="font-medium text-[10px]">Easter Egg</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // --- 🌐 번역 파일 바인딩 구조 ---
+        const TRANSLATIONS = {
+            ko: {
+                "nav-archive": "Billboard Archive",
+                "nav-guestbook": "Guestbook",
+                "hero-sub": "\"나의 일상에 스며든 90년대 음악\"",
+                "hero-title": "LOST IN THE <span class='text-nySunset'>MELODY</span>",
+                "hero-desc": "// 일상의 속도를 늦추는 차분한 음악 아지트 //",
+                "hero-essay": "안녕하세요. 90년대 서양 대중음악 특유의 따뜻하고 정제된 아날로그 사운드를 좋아하는 박찬영입니다. 바쁘게 흘러가는 스트리밍 서비스와 어지러운 AI 추천에서 한 걸음 벗어나, 한 장의 음반을 처음부터 끝까지 온전히 재생하며 그 시절의 밀도 높은 멜로디를 수집하는 일을 즐깁니다. 이곳은 그렇게 발견해 낸 음악적 조각들을 담아두는 기록실입니다.",
+                "hero-btn": "아카이브 감상실 입장하기",
+                "visual-phrase": "\"Music speaks where words fail.\"",
+                "visual-note": "이 공간은 가을의 끝자락을 닮아있습니다.",
+                "board-title": "MY FAVORITE VINTAGE MOODS",
+                "board-h1": "Tone & Texture",
+                "board-p1": "디지털의 지나친 선명함보다는 카세트테이프 특유의 아늑한 화이트 노이즈, 그리고 스피커 밑바닥에서 은은하게 깔려 나오는 정갈한 드럼 베이스 라인을 사랑합니다.",
+                "board-h2": "Favorite Spaces",
+                "board-p2": "골목길의 한적한 바이닐 바, 일요일 아침 조용한 창문 옆 소파, 그리고 따뜻한 주황색 스탠드 불빛이 떨어지는 단출한 책상 위를 좋아합니다.",
+                "board-h3": "Digging Habit",
+                "board-p3": "스쳐 듣던 라디오 리프를 한 구절 받아 적고, 오래된 빌보드 백카탈로그를 역순으로 뒤적이며 숨겨진 명곡을 한 칸씩 아카이빙할 때 가장 큰 보람을 느낍니다.",
+                "essay-content": `<p>오래된 책방에서 우연히 꺼내든 먼지 쌓인 시집처럼, 90년대 서양 음악들은 특유의 단단하고 투박한 고유의 무드를 지니고 있습니다. 영화 <span class='font-semibold italic'>비긴 어게인</span>에서 두 주인공이 뉴욕 시내 한복판을 걸으며 분배기로 수수하게 흘러나오는 사운드를 교감하던 순간처럼, 좋은 음악은 우리를 다른 차원의 시간으로 데려가곤 합니다.</p>
+                <p>휘트니 휴스턴, 보이즈 투 멘, 그리고 머라이어 캐리로 대표되는 그 시대의 명곡들은 지금의 정교한 컴퓨터 사운드가 넘볼 수 없는 특유의 단단한 보컬 밸런스와 어쿠스틱 드럼 리프가 들어있습니다. 이 공간에 그 시절의 가장 눈부셨던 빌보드 명곡들과 그 노래에 얽힌 일화들을 묶어두었습니다. 저와 같은 평온한 감성을 좋아하는 분들께 따뜻한 쉼터가 되길 바랍니다.</p>
+                <p class='font-handwritten text-2xl text-nyBrick-dark text-right pt-4'>- 찬영 기록</p>`
+            },
+            en: {
+                "nav-archive": "Jukebox Archive",
+                "nav-guestbook": "Guestbook Board",
+                "hero-sub": "\"Quietly digging 90s classic pop\"",
+                "hero-title": "LOST IN THE <span class='text-nySunset'>MELODY</span>",
+                "hero-desc": "// Calm Hideout for Real Analog Lovers //",
+                "hero-essay": "Hello. I'm Park Chan-young, who deeply loves the warmth and refined texture of 90's Western pop music. Stepping away from the noisy AI algorithms and fast-paced streaming, I love finding rare tracks and listening to a full album from start to finish. This is my quiet archive room to preserve those brilliant melodies.",
+                "hero-btn": "Enter Archive Jukebox",
+                "visual-phrase": "\"Music speaks where words fail.\"",
+                "visual-note": "This room resembles the end of autumn.",
+                "board-title": "MY FAVORITE VINTAGE MOODS",
+                "board-h1": "Tone & Texture",
+                "board-p1": "I love the warm tape hiss of cassettes and the solid bass tones flowing from speakers over digital perfection.",
+                "board-h2": "Favorite Spaces",
+                "board-p2": "A cozy vinyl bar in an alley, a quiet couch on Sunday morning, and my minimal desk lit by a warm amber lamp.",
+                "board-h3": "Digging Habit",
+                "board-p3": "Jotting down faint radio melodies, tracking old billboard records, and archiving precious finds.",
+                "essay-content": `<p>Like a dusty poetry book discovered in an old bookstore, 90s music holds its own solid and unrefined atmosphere. Just like the moment in <span class='font-semibold italic'>Begin Again</span> where the characters share an earphone in the middle of Manhattan, good music takes us back in time.</p>
+                <p>The legendary songs by Whitney Houston, Boyz II Men, and Mariah Carey contain natural vocal balances and acoustic drum riffs that modern synths cannot match. I gathered those beautiful billboard stories here. I hope this becomes a warm resting shelter for anyone seeking peace.</p>
+                <p class='font-handwritten text-2xl text-nyBrick-dark text-right pt-4'>- Written by Chan-young</p>`
+            }
+        };
+
+        // 1. 다국어 전환 시스템
+        function applyLanguage() {
+            const currentLang = localStorage.getItem('lang') || 'ko';
+            document.getElementById('langBtn').textContent = currentLang === 'ko' ? 'EN' : 'KR';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) {
+                    el.innerHTML = TRANSLATIONS[currentLang][key];
+                }
+            });
+        }
+
+        function toggleLang() {
+            const currentLang = localStorage.getItem('lang') || 'ko';
+            localStorage.setItem('lang', currentLang === 'ko' ? 'en' : 'ko');
+            applyLanguage();
+        }
+
+        // 2. 다크/라이트모드 (Sunset / Night) 시스템
+        function applyTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (isDark) {
+                html.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun text-nySunset";
+            } else {
+                html.classList.remove('dark');
+                themeIcon.className = "fa-solid fa-moon text-nySunset";
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            applyTheme();
+        }
+
+        // 3. 커스텀 마우스 커서 위치 동기화
+        function setupCursor() {
+            const dot = document.getElementById('cursorDot');
+            const ring = document.getElementById('cursorRing');
+
+            if (!dot || !ring) return;
+
+            document.addEventListener('mousemove', (e) => {
+                dot.style.left = `${e.clientX}px`;
+                dot.style.top = `${e.clientY}px`;
+                
+                // 링은 약간 부드러운 딜레이 효과를 위해 프레임에 맞춰 조절
+                setTimeout(() => {
+                    ring.style.left = `${e.clientX}px`;
+                    ring.style.top = `${e.clientY}px`;
+                }, 40);
+            });
+
+            // 인터랙티브 요소 마우스 오버 시 링 크기 변화 효과
+            const links = document.querySelectorAll('a, button, select, input, textarea, .cursor-pointer');
+            links.forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    ring.style.width = '36px';
+                    ring.style.height = '36px';
+                    ring.style.borderColor = '#993a2b';
+                });
+                el.addEventListener('mouseleave', () => {
+                    ring.style.width = '24px';
+                    ring.style.height = '24px';
+                    ring.style.borderColor = 'rgba(220, 170, 84, 0.5)';
+                });
+            });
+        }
+
+        // 4. 스크롤 진행 바 계산
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollProgressBar').style.width = `${scrolled}%`;
+        });
+
+        // 5. 은은한 백그라운드 파티클 제어 장치
+        function createParticles() {
+            const container = document.getElementById('particleContainer');
+            if (!container) return;
+            const particleCount = 20;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 5 + 3;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 6}s`;
+                particle.style.animationDuration = `${Math.random() * 5 + 6}s`;
+                container.appendChild(particle);
+            }
+        }
+
+        // 6. 📀 이스터에그 모달창
+        function triggerEasterEgg() {
+            // 이스터에그 해금 알림창 생성
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 z-[10001] bg-black/80 flex items-center justify-center p-6 backdrop-blur-sm";
+            modal.innerHTML = `
+                <div class="bg-cozyCream text-stone-800 p-8 rounded-xl max-w-sm w-full text-center border-t-8 border-nySunset space-y-4 shadow-2xl relative">
+                    <span class="text-5xl animate-bounce inline-block">📀</span>
+                    <h4 class="font-cinematic text-2xl font-bold text-nyBrick">Tribute To 90's Legend</h4>
+                    <p class="text-xs text-stone-700 leading-relaxed font-light">
+                        축하합니다! 찬영의 아지트 뒤안길에서 비밀의 골든 바이닐을 발견하셨습니다. <br>
+                        <strong class="text-nyBrick font-bold">감상실(Billboard Archive) 페이지</strong>로 이동해 원하는 연도의 폴라로이드를 선택하고 이스터에그를 다시 클릭해 보세요! <br>해당 연도의 히든 트랙이 해금됩니다.
+                    </p>
+                    <div class="pt-4 flex gap-2">
+                        <button onclick="closeModal(this)" class="flex-1 py-2 bg-stone-300 text-stone-700 text-xs font-semibold rounded-lg hover:bg-stone-400">창 닫기</button>
+                        <a href="archive.html" class="flex-1 py-2 bg-nyBrick hover:bg-nyBrick-dark text-cozyCream text-xs font-semibold rounded-lg shadow block">감상실로 가기</a>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function closeModal(btn) {
+            btn.closest('.fixed').remove();
+        }
+
+        // 브라우저 로드 시 초기 가동
+        window.onload = function() {
+            // 로컬 스토리지에 기본 테마/언어 없을 시 세팅
+            if (!localStorage.getItem('theme')) localStorage.setItem('theme', 'dark');
+            if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'ko');
+            
+            applyTheme();
+            applyLanguage();
+            setupCursor();
+            createParticles();
+        }
+    </script>
+</body>
+</html>
